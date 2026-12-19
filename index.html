@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İlim Meclisi — Sohbet Hazırlama ve Fıkhî Danışma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--navy:#0B1F3A;--navy2:#16355f;--gold:#C9A24B;--gold2:#D4AF37;--cream:#F3ECD8;--paper:#FBF7EA;--ink:#1d2433;--line:#d9ccaa;--muted:#6b6450;--red:#a8322d}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Crimson Pro',Georgia,serif;font-size:18px;line-height:1.5}
+header{background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23C9A24B' stroke-opacity='.22' stroke-width='1'%3E%3Crect x='10' y='10' width='28' height='28'/%3E%3Crect x='10' y='10' width='28' height='28' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");color:var(--cream);text-align:center;padding:18px 12px 14px;border-bottom:4px double var(--gold)}
+header h1{margin:0;font-family:'Cinzel','Crimson Pro',serif;font-weight:700;letter-spacing:.08em;color:var(--gold2);font-size:1.7rem}
+header p{margin:4px 0 0;font-size:.95rem;opacity:.85}
+nav.tabs{display:flex;gap:2px;background:var(--navy2);overflow-x:auto;padding:0 8px;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+nav.tabs button{flex:1 0 auto;background:none;border:0;color:#d8cfae;padding:12px 16px;font:600 1rem 'Crimson Pro',serif;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button.on{color:var(--gold2);border-bottom-color:var(--gold2);background:rgba(255,255,255,.06)}
+main{max-width:1280px;margin:0 auto;padding:16px 12px 90px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,31,58,.08)}
+.panel h2{margin:0 0 10px;font-family:'Cinzel','Crimson Pro',serif;font-size:1.1rem;color:var(--navy);letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:6px}
+label.f{display:block;margin:10px 0 4px;font-weight:600;color:var(--navy);font-size:.95rem}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:9px 10px;border:1px solid #c9bb94;border-radius:6px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+button.btn{background:var(--navy);color:var(--gold2);border:1px solid var(--gold);padding:10px 16px;border-radius:7px;font:600 1rem 'Crimson Pro',serif;cursor:pointer}
+button.btn:hover{background:var(--navy2)}
+button.btn.gold{background:var(--gold2);color:var(--navy);border-color:var(--navy)}
+button.btn.ghost{background:transparent;color:var(--navy);border-color:#b9a97b}
+button.btn.sm{padding:5px 10px;font-size:.88rem}
+button.btn.red{background:#fff;color:var(--red);border-color:var(--red)}
+button.btn:disabled{opacity:.55;cursor:wait}
+.hint{font-size:.88rem;color:var(--muted);margin:4px 0}
+.status{margin:10px 0;padding:8px 12px;border-radius:6px;background:#eef3fb;border:1px solid #bcd0ee;font-size:.95rem;display:none}
+.status.err{background:#fdeceb;border-color:#e3a9a5;color:#7c1f1a}.status.ok{background:#eaf6ee;border-color:#a8d5b6;color:#1d5a34}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #9bb;border-top-color:var(--navy);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* type chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tchip{position:relative;cursor:pointer;user-select:none}
+.tchip input{position:absolute;opacity:0;pointer-events:none}
+.tchip span{display:inline-block;padding:4px 11px;border-radius:999px;border:2px solid var(--tc);color:var(--tc);background:#fff;font-weight:600;font-size:.88rem;transition:.12s}
+.tchip input:checked+span{background:var(--tc);color:#fff}
+.tchip input:focus-visible+span{outline:2px solid var(--navy)}
+.tag{display:inline-block;background:var(--tc);color:#fff;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:600;letter-spacing:.02em}
+/* findings */
+.fcard{display:flex;gap:10px;border:1px solid color-mix(in srgb,var(--tc) 35%,#fff);border-left:6px solid var(--tc);background:color-mix(in srgb,var(--tc) 7%,#fff);border-radius:8px;padding:10px 12px;margin:10px 0}
+.fcard.sel{box-shadow:0 0 0 2px var(--tc)}
+.fcard .pick{flex:0 0 auto;padding-top:2px}
+.fcard .pick input{width:24px;height:24px;accent-color:var(--tc);cursor:pointer}
+.fcard .body{flex:1;min-width:0}
+.fcard .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;font-size:.9rem}
+.src{color:var(--muted);font-size:.88rem}
+.ftext{margin:4px 0;white-space:pre-wrap;word-wrap:break-word}
+.ftext.ar,.ar{direction:rtl;text-align:right;font-family:Amiri,'Traditional Arabic',serif;font-size:1.4rem;line-height:2}
+.ftext.yo{font-weight:700}
+.meal{margin:4px 0;color:#333;font-style:italic}
+.vb{font-size:.8rem;font-weight:600;padding:1px 8px;border-radius:999px}
+.vb.ok{background:#e1f3e7;color:#1d5a34}.vb.no{background:#fff1d6;color:#8a5a00}.vb.ai{background:#e8edf3;color:#3b4b5f}
+details.ctx{margin-top:4px;font-size:.88rem}
+details.ctx summary{cursor:pointer;color:var(--navy2)}
+details.ctx pre{white-space:pre-wrap;background:#fff;border:1px dashed #c9bb94;padding:8px;border-radius:6px;max-height:220px;overflow:auto;font:inherit;font-size:.88rem;margin:4px 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.bar{position:sticky;bottom:0;background:var(--navy);color:var(--cream);padding:10px 14px;border-radius:10px 10px 0 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;box-shadow:0 -3px 10px rgba(0,0,0,.2)}
+/* output */
+#sohbetOut,#fiqhOut .ans{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;font-size:1.12rem;line-height:1.7}
+#sohbetBody[contenteditable=true]{outline:2px dashed var(--gold);outline-offset:6px}
+.legend{font-size:.88rem;color:var(--muted)}
+/* books */
+.book{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 2px}
+.book:last-child{border:0}
+.book .nm{font-weight:600;word-break:break-word}.book .mt{font-size:.85rem;color:var(--muted)}
+.book input[type=number]{width:76px;padding:4px 6px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px}.stat div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 14px;text-align:center}.stat b{display:block;font:700 1.3rem 'Cinzel',serif;color:var(--navy)}
+.badge{font-size:.72rem;background:var(--navy);color:var(--gold2);border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sugg button{background:#fff;border:1px solid var(--gold);color:var(--navy);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:.92rem;text-align:left}
+.sugg button:hover{background:var(--cream)}
+.hit{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.95rem}
+.cite{color:var(--navy2);font-weight:600;font-size:.92em}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:var(--cream);border:1px solid var(--gold);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1}
+.disc{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:12px;padding-top:6px}
+details.help{margin:8px 0;font-size:.92rem}details.help summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+@media print{
+ body.printing header,body.printing nav,body.printing .left,body.printing #findPanel,body.printing #savedPanel,body.printing .toolbar,body.printing #toast,body.printing #sohbetTools{display:none!important}
+ body.printing{background:#fff}body.printing main{padding:0}body.printing #sohbetOut{border:0;padding:0}
+ body.printing .grid{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>İLİM MECLİSİ</h1>
+ <p>Yalnızca kendi kaynaklarınızdan sohbet hazırlama ve fıkhî danışma</p>
+</header>
+<nav class="tabs" id="tabs">
+ <button data-tab="src" class="on">📚 Kaynaklar</button>
+ <button data-tab="sohbet">🕌 Sohbet Hazırla</button>
+ <button data-tab="fikih">⚖️ Fıkhî Danışma</button>
+ <button data-tab="ayar">⚙️ Ayarlar</button>
+</nav>
+<main>
+
+<!-- ================= KAYNAKLAR ================= -->
+<section id="tab-src" class="tab on">
+ <div class="grid">
+  <div class="left">
+   <div class="panel">
+    <h2>Kaynak Ekle</h2>
+    <label class="f">Bilgisayar / telefon</label>
+    <div class="row">
+     <button class="btn" id="btnFolder">📁 Klasör seç</button>
+     <button class="btn" id="btnFiles">📄 Dosya seç</button>
+    </div>
+    <input type="file" id="inFolder" webkitdirectory multiple hidden>
+    <input type="file" id="inFiles" accept=".pdf,.docx,.doc,application/pdf" multiple hidden>
+    <p class="hint">PDF ve DOCX okunur. Eski .doc dosyalarını Word'de “Farklı Kaydet → .docx” yapın.</p>
+    <label class="f">Google Drive klasörü</label>
+    <input type="text" id="driveFolder" placeholder="Drive klasör bağlantısı veya kimliği">
+    <div class="row" style="margin-top:8px"><button class="btn gold" id="btnDrive">☁️ Drive'dan tara / güncelle</button></div>
+    <details class="help"><summary>Drive bağlantısı nasıl kurulur?</summary>
+     <ol style="margin:6px 0;padding-left:20px">
+      <li>Google Cloud Console'da bir proje açın, <b>Google Drive API</b>'yi etkinleştirin.</li>
+      <li>Kimlik Bilgileri → <b>OAuth istemci kimliği (Web uygulaması)</b> oluşturun.</li>
+      <li>“Yetkili JavaScript kaynakları”na bu sayfanın adresini ekleyin.</li>
+      <li>İstemci kimliğini <b>Ayarlar</b> sekmesine yapıştırın.</li>
+     </ol>
+     <p class="hint">Drive girişi için sayfa <b>https://</b> veya <b>localhost</b> üzerinden açılmalıdır; dosya olarak açılırsa çalışmaz. En kolay yol: Drive klasörünü indirip yukarıdan “Klasör seç” demektir.</p>
+    </details>
+    <div class="status" id="srcStatus"></div>
+   </div>
+   <div class="panel">
+    <h2>Kaynaklarda Ara</h2>
+    <p class="hint">Yapay zekâsız, doğrudan kelime araması (Türkçe ve Arapça).</p>
+    <div class="row"><input type="text" id="qsrc" placeholder="örn. namaz, الصلاة"><button class="btn sm" id="btnQsrc" style="flex:0 0 auto">Ara</button></div>
+    <div id="qsrcOut"></div>
+   </div>
+  </div>
+  <div class="right">
+   <div class="panel">
+    <h2>Kütüphane</h2>
+    <div class="stat" id="stats"></div>
+    <div id="bookList"></div>
+    <div class="toolbar" id="bookTools" style="display:none"><button class="btn red sm" id="btnClear">Kütüphaneyi temizle</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= SOHBET ================= -->
+<section id="tab-sohbet" class="tab">
+ <div class="grid">
+  <div class="left">
+   <div class="panel">
+    <h2>Sohbet Bilgileri</h2>
+    <label class="f" for="sTitle">Sohbet başlığı / konusu</label>
+    <input type="text" id="sTitle" placeholder="örn. Gençlikte sabır ve namaz">
+    <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="btnSuggest">💡 Kaynaklardan konu öner</button></div>
+    <div class="sugg" id="suggBox"></div>
+    <div class="row">
+     <div><label class="f" for="sMin">Süre (dakika)</label><input type="number" id="sMin" min="3" max="120" value="15"></div>
+     <div><label class="f" for="sWidth">Tarama genişliği</label>
+      <select id="sWidth"><option value="25">Dar (25 parça)</option><option value="40" selected>Orta (40 parça)</option><option value="70">Geniş (70 parça)</option></select></div>
+    </div>
+    <p class="hint" id="wordEst"></p>
+    <label class="f" for="sAud">Kimlere yapılacak</label>
+    <input type="text" id="sAud" list="audList" placeholder="yazın veya seçin">
+    <datalist id="audList"><option value="Karma cemaat"><option value="Ortaöğretim pansiyon öğrencileri"><option value="Gençler"><option value="Çocuklar"><option value="Hanımlar"><option value="Yaşlılar"><option value="Cuma sonrası cemaat"><option value="Kur'an kursu öğrencileri"></datalist>
+    <label class="f" for="sStyle">Hangi tarzda</label>
+    <input type="text" id="sStyle" list="styleList" placeholder="yazın veya seçin">
+    <datalist id="styleList"><option value="Samimi sohbet"><option value="Vaaz ve nasihat"><option value="Kıssalarla anlatım"><option value="İlmî ve açıklayıcı"><option value="Duygusal ve etkileyici"><option value="Soru-cevaplı"><option value="Kısa ve madde madde"></datalist>
+    <label class="f" for="sExtra">Ek talimat (isteğe bağlı)</label>
+    <textarea id="sExtra" placeholder="örn. Dua ile bitsin; günlük hayattan örnek verilsin"></textarea>
+    <label class="f" for="sKw">Arama kelimeleri (boşsa yapay zekâ üretir)</label>
+    <textarea id="sKw" placeholder="Türkçe ve Arapça, virgülle ayırın"></textarea>
+    <label class="f">Hangi türler aransın?</label>
+    <div class="chips" id="typeChips"></div>
+    <div class="toolbar"><button class="btn ghost sm" id="typeAll">Tümünü seç</button><button class="btn ghost sm" id="typeNone">Temizle</button></div>
+    <button class="btn gold" id="btnScan" style="width:100%;margin-top:8px">🔍 Kaynakları Tara</button>
+    <div class="status" id="scanStatus"></div>
+   </div>
+   <div class="panel" id="savedPanel">
+    <h2>Kayıtlı Sohbetler</h2>
+    <div id="savedList"></div>
+   </div>
+  </div>
+  <div class="right">
+   <div class="panel" id="findPanel" style="display:none">
+    <h2>Kaynaklardan Bulunanlar</h2>
+    <p class="hint">Kutuyu işaretlediğiniz her şey sohbete eklenir. Renk = tür. “Kaynak metni” ile bulunduğu sayfanın tamamını görebilirsiniz.</p>
+    <div class="chips" id="filterChips"></div>
+    <div class="toolbar">
+     <button class="btn ghost sm" id="selVisible">Görünenleri seç</button>
+     <button class="btn ghost sm" id="selNone">Seçimi temizle</button>
+    </div>
+    <div id="findList"></div>
+    <div class="bar"><span id="selCount">0 seçili</span><button class="btn gold" id="btnGen">📝 Seçilenlerle Sohbeti Oluştur</button></div>
+   </div>
+   <div class="panel" id="outWrap" style="display:none">
+    <h2>Hazırlanan Sohbet</h2>
+    <div class="status" id="genStatus"></div>
+    <div class="toolbar" id="sohbetTools">
+     <button class="btn sm" id="btnEdit">✏️ Düzenle</button>
+     <button class="btn sm" id="btnCopy">📋 Kopyala</button>
+     <button class="btn sm" id="btnDoc">⬇️ Word (.doc)</button>
+     <button class="btn sm" id="btnPrint">🖨️ Yazdır</button>
+     <button class="btn sm gold" id="btnSave">💾 Kaydet</button>
+    </div>
+    <div id="sohbetOut"><div id="sohbetBody"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= FIKIH ================= -->
+<section id="tab-fikih" class="tab">
+ <div style="max-width:900px;margin:0 auto">
+  <div class="panel">
+   <h2>Fıkhî Danışma</h2>
+   <p class="hint">Cevap yalnızca kütüphanenizdeki kitaplardan derlenir; kitap ve sayfa belirtilir. Kaynaklarda yoksa “bulunamadı” der.</p>
+   <label class="f" for="qText">Sorunuz</label>
+   <textarea id="qText" style="min-height:90px" placeholder="örn. Yolculukta namaz nasıl kılınır?"></textarea>
+   <div class="row">
+    <div><label class="f" for="qMez">Mezhep yönelimi</label>
+     <select id="qMez"><option value="">Belirtme</option><option>Hanefî</option><option>Şâfiî</option><option>Mâlikî</option><option>Hanbelî</option></select></div>
+    <div style="align-self:end"><button class="btn gold" id="btnAsk" style="width:100%">Kaynaklardan Cevapla</button></div>
+   </div>
+   <div class="status" id="qStatus"></div>
+  </div>
+  <div id="fiqhOut"></div>
+ </div>
+</section>
+
+<!-- ================= AYAR ================= -->
+<section id="tab-ayar" class="tab">
+ <div style="max-width:700px;margin:0 auto">
+  <div class="panel">
+   <h2>Ayarlar</h2>
+   <label class="f" for="aKey">Gemini API anahtarı</label>
+   <input type="password" id="aKey" autocomplete="off" placeholder="AIza…">
+   <p class="hint">Ücretsiz anahtarı <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresinden alabilirsiniz.</p>
+   <label class="f" for="aModel">Model adı</label>
+   <input type="text" id="aModel" placeholder="gemini-flash-latest">
+   <p class="hint">Hata alırsanız AI Studio'daki güncel bir model adı yazın (örn. gemini-pro-latest daha dikkatli çalışır).</p>
+   <label class="f" for="aWpm">Konuşma hızı (dakikada kelime)</label>
+   <input type="number" id="aWpm" min="80" max="200">
+   <label class="f" for="aClient">Google OAuth istemci kimliği (yalnızca Drive için)</label>
+   <input type="text" id="aClient" placeholder="…apps.googleusercontent.com">
+   <div class="toolbar"><button class="btn gold" id="btnSettings">Kaydet</button></div>
+   <p class="disc">Kitaplarınız ve ayarlarınız yalnızca bu tarayıcıda saklanır. Yapay zekâya sadece sorguyla ilgili kaynak parçaları (birkaç sayfa) gönderilir; kitapların tamamı gönderilmez. Bu parçalar Google'ın Gemini hizmeti tarafından işlenir.</p>
+  </div>
+ </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ Sabitler ============ */
+const TYPES=[
+ {k:'ayet',n:'Âyet-i Kerîme',c:'#1E7B4F',d:'Kur’ân âyeti (metin veya meâl, sûre:âyet)'},
+ {k:'hadis',n:'Hadîs-i Şerîf',c:'#1F5FA8',d:'Hz. Peygamber’in (sav) sözü, fiili, takriri'},
+ {k:'kudsi',n:'Hadîs-i Kudsî',c:'#7A3FA0',d:'Mânâsı Allah’tan, lafzı Peygamber’den olan hadis'},
+ {k:'kelam',n:'Kelâm-ı Kibâr',c:'#C0701A',d:'Büyüklerin, âlimlerin, evliyânın, sahâbenin sözleri'},
+ {k:'kaide',n:'İlmî Kaide',c:'#0F8B8D',d:'Fıkhî, usûlî, itikadî kaide ve ilke'},
+ {k:'kissa',n:'Kıssa',c:'#A8452F',d:'Kıssa, hikâye, menkıbe, olay'},
+ {k:'mektubat',n:'Mektûbât-ı Şerîfe İbâresi',c:'#B03A78',d:'Mektûbât (örn. İmâm-ı Rabbânî) metinlerinden ibâre'},
+ {k:'puf',n:'Püf Noktası',c:'#9A7B0A',d:'Dikkat çekici, pratik, akılda kalacak nokta'},
+ {k:'yorum',n:'Yapay Zekâ Yorumu',c:'#4A5D73',d:'Bulguların sohbette nasıl kullanılacağına dair kısa yorum'}
+];
+const TB=Object.fromEntries(TYPES.map(t=>[t.k,t]));
+const S={books:[],settings:{},findings:[],nextId:1,sohbet:null,fiqh:[],hidden:new Set()};
+const DEF={apiKey:'',model:'gemini-flash-latest',clientId:'',folder:'',wpm:125};
+
+/* ============ Yardımcılar ============ */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isAr=s=>{const a=(String(s).match(/[\u0600-\u06FF]/g)||[]).length,l=(String(s).match(/[A-Za-zÇĞİÖŞÜçğıöşü]/g)||[]).length;return a>l};
+function mix(hex,p){const n=parseInt(hex.slice(1),16),f=v=>Math.round(v+(255-v)*p);return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3800)}
+function status(id,msg,kind){const e=$(id);if(!msg){e.style.display='none';return}e.className='status'+(kind?' '+kind:'');e.innerHTML=(kind?'':'<span class="spin"></span>')+esc(msg);e.style.display='block'}
+const cleanName=n=>String(n).replace(/\.(pdf|docx?|PDF|DOCX?)$/,'');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ============ ÇEKİRDEK: normalizasyon + arama ============ */
+//#CORE-START
+function norm(s){
+ s=String(s).normalize('NFKC').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+  .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+ s=s.toLocaleLowerCase('tr-TR');
+ return s.replace(/[ıİ]/g,'i').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ü/g,'u')
+  .replace(/[âàá]/g,'a').replace(/[îí]/g,'i').replace(/[ûú]/g,'u').replace(/[êé]/g,'e').replace(/[ʿʾ’'`´ʻʼ]/g,'');
+}
+function rawTokens(s){return norm(s).split(/[^\p{L}\p{N}]+/u).filter(t=>t.length>0)}
+function stem(t){
+ if(/[\u0600-\u06FF]/.test(t)){if(t.startsWith('ال')&&t.length>4)t=t.slice(2);return t.length>6?t.slice(0,6):t}
+ return t.length>5?t.slice(0,5):t;
+}
+function tokens(s){return rawTokens(s).filter(t=>t.length>1).map(stem)}
+function splitChunk(t){
+ const out=[];
+ while(t.length>2200){
+  let cut=-1;for(const ch of ['. ','؟ ','! ','? ','\n'])cut=Math.max(cut,t.lastIndexOf(ch,1800));
+  if(cut<900)cut=1800;
+  out.push(t.slice(0,cut+1));t=t.slice(cut+1);
+ }
+ if(t.trim())out.push(t);
+ return out;
+}
+let INDEX={chunks:[],inv:new Map(),avg:1};
+function buildIndex(){
+ const chunks=[];
+ for(const b of S.books){
+  if(!b.active)continue;
+  b.pages.forEach((txt,i)=>{if(!txt||txt.length<20)return;splitChunk(txt).forEach(part=>chunks.push({b,p:i+1,t:part}))});
+ }
+ const inv=new Map();let total=0;
+ chunks.forEach((c,idx)=>{
+  const toks=tokens(c.t);c.len=toks.length||1;total+=c.len;
+  const tf=new Map();toks.forEach(t=>tf.set(t,(tf.get(t)||0)+1));
+  tf.forEach((n,t)=>{let a=inv.get(t);if(!a){a=[];inv.set(t,a)}a.push(idx,n)});
+ });
+ INDEX={chunks,inv,avg:total/Math.max(1,chunks.length)};
+}
+function search(terms,n){
+ const {chunks,inv,avg}=INDEX,N=chunks.length,scores=new Map();
+ const qs=[...new Set(terms.flatMap(tokens))];
+ for(const q of qs){
+  const post=inv.get(q);if(!post)continue;
+  const df=post.length/2,idf=Math.log(1+(N-df+.5)/(df+.5));
+  for(let i=0;i<post.length;i+=2){
+   const idx=post[i],tf=post[i+1],len=chunks[idx].len;
+   scores.set(idx,(scores.get(idx)||0)+idf*(tf*2.2)/(tf+1.2*(.25+.75*len/avg)));
+  }
+ }
+ return [...scores.entries()].sort((a,b)=>b[1]-a[1]).slice(0,n).map(([i])=>chunks[i]);
+}
+function cover(text,chunk){
+ const ft=new Set(rawTokens(text));if(!ft.size)return 0;
+ const cs=chunk._set||(chunk._set=new Set(rawTokens(chunk.t)));
+ let hit=0;ft.forEach(t=>{if(cs.has(t))hit++});return hit/ft.size;
+}
+function bestChunk(text,ctx,claimed){
+ let best=claimed||null,sc=claimed?cover(text,claimed):0;
+ if(sc<.8){for(const c of ctx){const s=cover(text,c);if(s>sc){sc=s;best=c}}}
+ if(sc<.5&&!claimed)best=null;
+ return {chunk:best,score:sc};
+}
+//#CORE-END
+
+/* ============ Depolama ============ */
+const DB={
+ db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('ilim-meclisi',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ tx(m){return this.db.transaction('books',m).objectStore('books')},
+ all(){return new Promise((res,rej)=>{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ put(b){return new Promise((res,rej)=>{const r=this.tx('readwrite').put(b);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})},
+ del(id){return new Promise((res,rej)=>{const r=this.tx('readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})},
+ clear(){return new Promise((res,rej)=>{const r=this.tx('readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Tarayıcı depolaması dolu olabilir.');return false}}};
+
+/* ============ Yapay zekâ ============ */
+async function gemini(system,user,{json=true,temperature=.3}={}){
+ const st=S.settings;if(!st.apiKey)throw new Error('Gemini API anahtarı yok. “Ayarlar” sekmesinden girin.');
+ const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(st.model||DEF.model)}:generateContent`;
+ const body={systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:Object.assign({temperature,maxOutputTokens:30000},json?{responseMimeType:'application/json'}:{})};
+ let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.apiKey},body:JSON.stringify(body)})}
+ catch(e){throw new Error('Bağlantı kurulamadı. İnternetinizi kontrol edin.')}
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error('Gemini hatası ('+r.status+'): '+((d.error&&d.error.message)||'bilinmiyor')+(r.status===404?' — Ayarlar’dan model adını kontrol edin.':''));
+ const c=d.candidates&&d.candidates[0];const txt=((c&&c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');
+ if(!txt)throw new Error('Yapay zekâ boş yanıt döndürdü'+(c&&c.finishReason?' ('+c.finishReason+')':'')+'. Tekrar deneyin.');
+ return txt;
+}
+function parseJson(t){
+ t=t.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+ try{return JSON.parse(t)}catch(e){
+  const a=t.search(/[\[{]/),z=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));
+  if(a>=0&&z>a){try{return JSON.parse(t.slice(a,z+1))}catch(e2){}}
+  throw new Error('Yapay zekâ yanıtı okunamadı. Tekrar deneyin.');
+ }
+}
+async function getKeywords(topic,extra){
+ const sys='Sen İslâmî ilimler konusunda araştırma asistanısın. Verilen konu için, Türkçe ve Arapça kitaplarda arama yapmakta kullanılacak anahtar kelimeleri öner. Sadece kelime/kısa ifade ver, içerik yazma. Türkçe kelimelerin yaygın hâl ekli köklerini, Arapça için harekesiz yaygın kökleri ve eş anlamlıları ekle. JSON: {"tr":["..."],"ar":["..."]} (her biri en fazla 12).';
+ const o=parseJson(await gemini(sys,'Konu: '+topic+(extra?'\nNot: '+extra:''),{temperature:.2}));
+ return [...(o.tr||[]),...(o.ar||[])].map(String).filter(Boolean);
+}
+const passageBlock=ctx=>ctx.map((c,i)=>`[K${i+1}] (${cleanName(c.b.name)}, ${c.b.kind==='pdf'?'s.':'böl.'} ${c.p+(c.b.offset||0)})\n${c.t}`).join('\n\n');
+const srcLabel=f=>f.book?`${cleanName(f.book)}, ${f.unit||'s.'} ${f.page}`:'Kaynak belirtilemedi';
+const pageOf=c=>c.p+(c.b.offset||0);
+
+/* ============ Ayarlar ============ */
+function loadSettings(){S.settings=Object.assign({},DEF,LS.get('im_settings',{}));$('#aKey').value=S.settings.apiKey;$('#aModel').value=S.settings.model;$('#aWpm').value=S.settings.wpm;$('#aClient').value=S.settings.clientId;$('#driveFolder').value=S.settings.folder||''}
+$('#btnSettings').onclick=()=>{
+ S.settings=Object.assign(S.settings,{apiKey:$('#aKey').value.trim(),model:$('#aModel').value.trim()||DEF.model,wpm:Math.max(80,+$('#aWpm').value||DEF.wpm),clientId:$('#aClient').value.trim()});
+ LS.set('im_settings',S.settings);toast('Ayarlar kaydedildi.');updateWordEst();
+};
+
+/* ============ Sekmeler ============ */
+$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.tab));window.scrollTo(0,0)});
+
+/* ============ Kaynak okuma ============ */
+async function extractPdf(buf,onPage){
+ const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;const pages=[];
+ for(let i=1;i<=pdf.numPages;i++){
+  const pg=await pdf.getPage(i),tc=await pg.getTextContent();let s='';
+  for(const it of tc.items)s+=it.str+(it.hasEOL?'\n':' ');
+  pages.push(s.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim());pg.cleanup();
+  if(onPage&&i%10===0)onPage(i,pdf.numPages);
+ }
+ return pages;
+}
+async function extractDocx(buf){
+ const r=await mammoth.extractRawText({arrayBuffer:buf});const pages=[];let cur='';
+ for(const p of r.value.split(/\n+/)){if(cur&&(cur+p).length>2500){pages.push(cur.trim());cur=''}cur+=p+'\n'}
+ if(cur.trim())pages.push(cur.trim());return pages;
+}
+async function addBook(name,buf,extra){
+ const ext=(name.match(/\.(\w+)$/)||[])[1]||'';const e=ext.toLowerCase();
+ if(e==='doc')throw new Error('.doc (eski Word) okunamıyor; Word’de “Farklı Kaydet → .docx” yapın');
+ let pages,kind;
+ if(e==='pdf'){if(!window.pdfjsLib)throw new Error('PDF okuyucu yüklenemedi (internet?)');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';kind='pdf';pages=await extractPdf(buf,(i,n)=>status('#srcStatus',`${name}: sayfa ${i}/${n}`))}
+ else if(e==='docx'){if(!window.mammoth)throw new Error('DOCX okuyucu yüklenemedi (internet?)');kind='docx';pages=await extractDocx(buf)}
+ else throw new Error('desteklenmeyen biçim');
+ const chars=pages.reduce((a,p)=>a+p.length,0);
+ const b=Object.assign({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind,pages,offset:0,active:true,chars,warn:(kind==='pdf'&&chars<pages.length*40)?'Metin katmanı yok (taranmış PDF olabilir); OCR gerekir':''},extra||{});
+ await DB.put(b);S.books.push(b);return b;
+}
+async function ingestFiles(files){
+ const list=[...files].filter(f=>/\.(pdf|docx|doc)$/i.test(f.name));
+ if(!list.length){toast('PDF veya DOCX dosyası bulunamadı.');return}
+ let ok=0,errs=[];
+ for(let i=0;i<list.length;i++){
+  const f=list[i];status('#srcStatus',`(${i+1}/${list.length}) ${f.name} okunuyor…`);
+  if(S.books.some(b=>b.name===f.name&&b.size===f.size))continue;
+  try{await addBook(f.name,await f.arrayBuffer(),{size:f.size});ok++}catch(e){errs.push(f.name+': '+e.message)}
+  await sleep(0);
+ }
+ buildIndex();renderBooks();
+ status('#srcStatus',`${ok} kitap eklendi.`+(errs.length?' Sorunlar: '+errs.join(' | '):''),errs.length?'err':'ok');
+}
+$('#btnFolder').onclick=()=>$('#inFolder').click();$('#btnFiles').onclick=()=>$('#inFiles').click();
+$('#inFolder').onchange=e=>{ingestFiles(e.target.files);e.target.value=''};
+$('#inFiles').onchange=e=>{ingestFiles(e.target.files);e.target.value=''};
+
+/* ---- Google Drive ---- */
+let driveToken=null;
+function driveLogin(){return new Promise((res,rej)=>{
+ if(!S.settings.clientId)return rej(new Error('Ayarlar sekmesine Google OAuth istemci kimliğini girin.'));
+ if(location.protocol==='file:')return rej(new Error('Drive girişi dosya olarak açılan sayfada çalışmaz. Sayfayı https:// veya localhost üzerinden açın ya da klasörü “Klasör seç” ile ekleyin.'));
+ if(!window.google||!google.accounts)return rej(new Error('Google giriş betiği yüklenemedi (internet?).'));
+ const tc=google.accounts.oauth2.initTokenClient({client_id:S.settings.clientId,scope:'https://www.googleapis.com/auth/drive.readonly',callback:r=>{if(r.error)rej(new Error('Drive girişi: '+r.error));else{driveToken=r.access_token;res()}}});
+ tc.requestAccessToken({prompt:driveToken?'':'consent'});
+})}
+async function dApi(url,asBuf){
+ const r=await fetch(url,{headers:{Authorization:'Bearer '+driveToken}});
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Drive '+r.status+(m?': '+m:''))}
+ return asBuf?r.arrayBuffer():r.json();
+}
+async function driveList(folderId,path){
+ let out=[],tok='';
+ do{
+  const q=encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+  const d=await dApi(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true${tok?'&pageToken='+tok:''}`);
+  for(const f of d.files){
+   if(f.mimeType==='application/vnd.google-apps.folder')out=out.concat(await driveList(f.id,path+f.name+'/'));
+   else out.push(Object.assign(f,{path}));
+  }
+  tok=d.nextPageToken||'';
+ }while(tok);
+ return out;
+}
+const DOCX_MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+$('#btnDrive').onclick=async()=>{
+ const btn=$('#btnDrive');btn.disabled=true;
+ try{
+  const raw=$('#driveFolder').value.trim();
+  const m=raw.match(/folders\/([\w-]+)/)||raw.match(/[?&]id=([\w-]+)/)||raw.match(/^([\w-]{15,})$/);
+  if(!m)throw new Error('Geçerli bir Drive klasör bağlantısı veya kimliği girin.');
+  S.settings.folder=raw;LS.set('im_settings',S.settings);
+  status('#srcStatus','Drive’a bağlanılıyor…');await driveLogin();
+  status('#srcStatus','Klasör taranıyor…');
+  const files=await driveList(m[1],'');
+  const sup=files.filter(f=>f.mimeType==='application/pdf'||f.mimeType===DOCX_MIME||f.mimeType==='application/vnd.google-apps.document'||/\.(pdf|docx)$/i.test(f.name));
+  const skipDoc=files.filter(f=>/\.doc$/i.test(f.name)||f.mimeType==='application/msword').length;
+  const fresh=sup.filter(f=>!S.books.some(b=>b.driveId===f.id));
+  let ok=0,errs=[];
+  for(let i=0;i<fresh.length;i++){
+   const f=fresh[i];status('#srcStatus',`(${i+1}/${fresh.length}) ${f.name} indiriliyor…`);
+   try{
+    const gdoc=f.mimeType==='application/vnd.google-apps.document';
+    const url=gdoc?`https://www.googleapis.com/drive/v3/files/${f.id}/export?mimeType=${encodeURIComponent(DOCX_MIME)}`:`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true`;
+    const buf=await dApi(url,true);
+    await addBook(gdoc?f.name+'.docx':f.name,buf,{driveId:f.id,size:+f.size||0});ok++;
+   }catch(e){errs.push(f.name+': '+e.message)}
+   await sleep(0);
+  }
+  buildIndex();renderBooks();
+  status('#srcStatus',`${ok} yeni kitap eklendi, ${sup.length-fresh.length} zaten kütüphanede.`+(skipDoc?` ${skipDoc} adet eski .doc atlandı (.docx’e çevirin).`:'')+(errs.length?' Sorunlar: '+errs.join(' | '):''),errs.length?'err':'ok');
+ }catch(e){status('#srcStatus',e.message,'err')}
+ btn.disabled=false;
+};
+
+/* ---- Kütüphane listesi ---- */
+function renderBooks(){
+ const act=S.books.filter(b=>b.active),pg=act.reduce((a,b)=>a+b.pages.length,0);
+ $('#stats').innerHTML=`<div><b>${S.books.length}</b>kitap</div><div><b>${act.length}</b>etkin</div><div><b>${pg}</b>sayfa</div><div><b>${INDEX.chunks.length}</b>parça</div>`;
+ $('#bookTools').style.display=S.books.length?'flex':'none';
+ $('#bookList').innerHTML=S.books.length?S.books.map(b=>`<div class="book" data-id="${b.id}">
+  <input type="checkbox" class="bAct" ${b.active?'checked':''} title="Aramada kullan" style="width:22px;height:22px">
+  <div><div class="nm"><span class="badge">${b.kind.toUpperCase()}</span>${esc(cleanName(b.name))}</div>
+   <div class="mt">${b.pages.length} ${b.kind==='pdf'?'sayfa':'bölüm'} · ${Math.round(b.chars/1000)} bin karakter${b.driveId?' · Drive':''}</div>
+   ${b.warn?`<div class="mt" style="color:var(--red)">⚠ ${esc(b.warn)}</div>`:''}</div>
+  <label class="mt" title="Basılı sayfa numarası = PDF sayfası + fark" ${b.kind==='pdf'?'':'style="display:none"'}>Sayfa farkı<br><input type="number" class="bOff" value="${b.offset||0}"></label>
+  <button class="btn red sm bDel">Sil</button></div>`).join(''):'<p class="hint">Henüz kitap yok. Soldan klasör seçin veya Drive’dan tarayın.</p>';
+}
+$('#bookList').onchange=async e=>{
+ const row=e.target.closest('.book');if(!row)return;const b=S.books.find(x=>x.id===row.dataset.id);
+ if(e.target.classList.contains('bAct')){b.active=e.target.checked;await DB.put(b);buildIndex();renderBooks()}
+ if(e.target.classList.contains('bOff')){b.offset=parseInt(e.target.value)||0;await DB.put(b);toast('Sayfa farkı kaydedildi.')}
+};
+$('#bookList').onclick=async e=>{
+ if(!e.target.classList.contains('bDel'))return;const id=e.target.closest('.book').dataset.id;
+ if(!confirm('Bu kitap kütüphaneden silinsin mi?'))return;
+ await DB.del(id);S.books=S.books.filter(b=>b.id!==id);buildIndex();renderBooks();
+};
+$('#btnClear').onclick=async()=>{if(!confirm('Tüm kitaplar silinsin mi? (Kaydedilmiş sohbetler silinmez)'))return;await DB.clear();S.books=[];buildIndex();renderBooks()};
+$('#btnQsrc').onclick=doQsrc;$('#qsrc').onkeydown=e=>{if(e.key==='Enter')doQsrc()};
+function doQsrc(){
+ const q=$('#qsrc').value.trim();if(!q)return;if(!INDEX.chunks.length){$('#qsrcOut').innerHTML='<p class="hint">Önce kitap ekleyin.</p>';return}
+ const hits=search([q],10);
+ $('#qsrcOut').innerHTML=hits.length?hits.map(c=>`<div class="hit"><b>${esc(cleanName(c.b.name))}</b>, ${c.b.kind==='pdf'?'s.':'böl.'} ${pageOf(c)}<div class="${isAr(c.t)?'ar':''}" style="margin-top:4px">${esc(c.t.slice(0,260))}…</div></div>`).join(''):'<p class="hint">Sonuç yok.</p>';
+}
+
+/* ============ SOHBET: form ============ */
+function buildTypeChips(){
+ $('#typeChips').innerHTML=TYPES.map(t=>`<label class="tchip" style="--tc:${t.c}" title="${esc(t.d)}"><input type="checkbox" id="tc_${t.k}" checked><span>${t.n}</span></label>`).join('');
+}
+$('#typeAll').onclick=()=>TYPES.forEach(t=>$('#tc_'+t.k).checked=true);
+$('#typeNone').onclick=()=>TYPES.forEach(t=>$('#tc_'+t.k).checked=false);
+function updateWordEst(){const m=+$('#sMin').value||0;$('#wordEst').textContent=m?`≈ ${Math.round(m*S.settings.wpm)} kelimelik sohbet (dakikada ${S.settings.wpm} kelime).`:''}
+$('#sMin').oninput=updateWordEst;
+
+$('#btnSuggest').onclick=async()=>{
+ const btn=$('#btnSuggest');
+ if(!INDEX.chunks.length)return toast('Önce Kaynaklar sekmesinden kitap ekleyin.');
+ btn.disabled=true;status('#scanStatus','Kaynaklardan konu fikirleri çıkarılıyor…');
+ try{
+  const pool=INDEX.chunks.filter(c=>c.t.length>300),pick=[];
+  for(let i=0;i<Math.min(40,pool.length);i++)pick.push(pool[Math.floor(Math.random()*pool.length)]);
+  const sys='Sen sohbet konusu öneren bir asistansın. SADECE verilen kaynak parçalarından hareketle, bu kaynaklarda işlenmiş ve sohbet olarak anlatılabilecek 8 farklı konu başlığı öner. Başlıklar kısa ve çekici olsun. JSON: [{"baslik":"...","gerekce":"tek cümle"}]';
+  const arr=parseJson(await gemini(sys,passageBlock(pick),{temperature:.7}));
+  const list=Array.isArray(arr)?arr:(arr.konular||[]);
+  $('#suggBox').innerHTML=list.map(x=>`<button type="button" title="${esc(x.gerekce||'')}" data-t="${esc(x.baslik)}">${esc(x.baslik)}</button>`).join('');
+  status('#scanStatus','');
+ }catch(e){status('#scanStatus',e.message,'err')}
+ btn.disabled=false;
+};
+$('#suggBox').onclick=e=>{const b=e.target.closest('button');if(b){$('#sTitle').value=b.dataset.t;saveDraft()}};
+
+/* ============ SOHBET: tarama ============ */
+const SCAN_SYS=types=>`Sen titiz bir İslâmî kaynak tarama asistanısın. KESİN KURALLAR:
+1) YALNIZCA sana verilen KAYNAK PARÇALARI'ndaki bilgileri kullan. Kendi bilginden âyet, hadis, söz, kıssa, kaide EKLEME. Parçalarda geçmeyen hiçbir şeyi yazma.
+2) "metin" alanı kaynak parçasındaki ifadeyi AYNEN (birebir, değiştirmeden, özetlemeden) içermeli. Uzunsa ilgili kısmı kes (en çok ~600 karakter). Arapça metin Arapça kalsın.
+3) "meal" alanına, YALNIZCA parçada o metnin Türkçe karşılığı/meâli varsa onu aynen yaz; yoksa boş bırak. Kendin çeviri yapma.
+4) "kaynak" alanına parçanın kimliğini yaz (örn. "K12").
+5) Aynı şeyi tekrarlama. Konuyla doğrudan ilgili olanları seç.
+6) "yorum" türünde "metin", bulguların sohbette nasıl kullanılabileceğine dair 1-3 cümlelik KENDİ yorumundur (birebir olmak zorunda değil); "kaynak" olarak dayandığı parçayı yaz.
+Aranacak türler ve anlamları:
+${types.map(t=>`- "${t.k}": ${t.n} — ${t.d}`).join('\n')}
+Yalnızca bu türleri üret. Yanıt SADECE JSON dizisi: [{"tur":"ayet","metin":"...","meal":"","kaynak":"K3"}]`;
+
+function mapFindings(arr,ctx,allowed){
+ const keys=new Set(S.findings.map(f=>norm(f.metin).slice(0,80)));const res=[];
+ for(const it of arr){
+  const tur=TB[it.tur]&&allowed.has(it.tur)?it.tur:null;if(!tur)continue;
+  const metin=String(it.metin||'').trim();if(!metin)continue;
+  const key=norm(metin).slice(0,80);if(keys.has(key))continue;keys.add(key);
+  const m=String(it.kaynak||'').match(/K(\d+)/i);let ch=m?ctx[+m[1]-1]||null:null,verified=null;
+  if(tur!=='yorum'){const b=bestChunk(metin,ctx,ch);ch=b.chunk;verified=b.score>=.8}
+  res.push({id:'F'+(S.nextId++),tur,metin,meal:String(it.meal||'').trim(),bid:ch?ch.b.id:null,book:ch?ch.b.name:'',unit:ch?(ch.b.kind==='pdf'?'s.':'böl.'):'s.',page:ch?pageOf(ch):null,ctxText:ch?ch.t:'',verified,sel:false});
+ }
+ return res;
+}
+$('#btnScan').onclick=async()=>{
+ const btn=$('#btnScan'),title=$('#sTitle').value.trim();
+ if(!title)return toast('Önce sohbet başlığını yazın.');
+ if(!INDEX.chunks.length)return toast('Önce Kaynaklar sekmesinden kitap ekleyin.');
+ const types=TYPES.filter(t=>$('#tc_'+t.k).checked);if(!types.length)return toast('En az bir tür işaretleyin.');
+ btn.disabled=true;
+ try{
+  let kw=$('#sKw').value.split(/[,،\n]/).map(s=>s.trim()).filter(Boolean);
+  if(!kw.length){status('#scanStatus','Arama kelimeleri üretiliyor…');try{kw=await getKeywords(title,$('#sExtra').value)}catch(e){kw=title.split(/\s+/)}$('#sKw').value=kw.join(', ')}
+  const ctx=search([title,...kw],+$('#sWidth').value);
+  if(!ctx.length)throw new Error('Kaynaklarda bu konuyla eşleşen parça bulunamadı. Arama kelimelerini değiştirip tekrar deneyin.');
+  status('#scanStatus',`${ctx.length} kaynak parçası bulundu; yapay zekâ inceliyor… (bir dakika sürebilir)`);
+  const user=`SOHBET KONUSU: ${title}\n${$('#sExtra').value?'NOT: '+$('#sExtra').value+'\n':''}\nKAYNAK PARÇALARI:\n${passageBlock(ctx)}`;
+  const out=parseJson(await gemini(SCAN_SYS(types),user,{temperature:.2}));
+  const arr=Array.isArray(out)?out:(out.bulgular||out.items||[]);
+  const keep=S.findings.filter(f=>f.sel);
+  const fresh=mapFindings(arr,ctx,new Set(types.map(t=>t.k)));
+  S.findings=keep.concat(fresh);
+  renderFindings();saveDraft();
+  status('#scanStatus',`${fresh.length} yeni bulgu eklendi.`,fresh.length?'ok':'err');
+  $('#findPanel').scrollIntoView({behavior:'smooth'});
+ }catch(e){status('#scanStatus',e.message,'err')}
+ btn.disabled=false;
+};
+
+/* ============ SOHBET: bulgular ============ */
+function renderFindings(){
+ $('#findPanel').style.display=S.findings.length?'block':'none';
+ const cnt={};S.findings.forEach(f=>cnt[f.tur]=(cnt[f.tur]||0)+1);
+ $('#filterChips').innerHTML=TYPES.filter(t=>cnt[t.k]).map(t=>`<label class="tchip" style="--tc:${t.c}"><input type="checkbox" data-k="${t.k}" ${S.hidden.has(t.k)?'':'checked'}><span>${t.n} (${cnt[t.k]})</span></label>`).join('');
+ $('#findList').innerHTML=S.findings.filter(f=>!S.hidden.has(f.tur)).map(findCard).join('');
+ updateSel();
+}
+function findCard(f){
+ const T=TB[f.tur],ar=isAr(f.metin);
+ const vb=f.tur==='yorum'?'<span class="vb ai">AI yorumu</span>':(f.verified?'<span class="vb ok">✓ Kaynakta doğrulandı</span>':'<span class="vb no">⚠ Birebir doğrulanamadı — kaynağa bakın</span>');
+ return `<div class="fcard ${f.sel?'sel':''}" style="--tc:${T.c}" data-id="${f.id}">
+  <div class="pick"><input type="checkbox" ${f.sel?'checked':''} aria-label="Sohbete ekle"></div>
+  <div class="body"><div class="top"><span class="tag">${T.n}</span><span class="src">📖 ${esc(srcLabel(f))}</span>${vb}</div>
+  <div class="ftext ${ar?'ar':''} ${f.tur==='yorum'?'yo':''}">${esc(f.metin)}</div>
+  ${f.meal?`<div class="meal">${esc(f.meal)}</div>`:''}
+  ${f.ctxText?`<details class="ctx"><summary>Kaynak metni</summary><pre class="${isAr(f.ctxText)?'ar':''}" style="${isAr(f.ctxText)?'font-size:1.15rem;line-height:1.9':''}">${esc(f.ctxText)}</pre></details>`:''}</div></div>`;
+}
+function updateSel(){const n=S.findings.filter(f=>f.sel).length;$('#selCount').textContent=n+' seçili'}
+$('#findList').onchange=e=>{
+ const card=e.target.closest('.fcard');if(!card)return;const f=S.findings.find(x=>x.id===card.dataset.id);
+ f.sel=e.target.checked;card.classList.toggle('sel',f.sel);updateSel();saveDraft();
+};
+$('#filterChips').onchange=e=>{const k=e.target.dataset.k;if(e.target.checked)S.hidden.delete(k);else S.hidden.add(k);renderFindings()};
+$('#selVisible').onclick=()=>{S.findings.forEach(f=>{if(!S.hidden.has(f.tur))f.sel=true});renderFindings();saveDraft()};
+$('#selNone').onclick=()=>{S.findings.forEach(f=>f.sel=false);renderFindings();saveDraft()};
+
+/* ============ SOHBET: üretim ve çıktı ============ */
+function quoteHtml(f){
+ const T=TB[f.tur];
+ if(f.tur==='yorum')return `<p style="margin:12px 0;padding-left:10px;border-left:3px solid ${T.c};color:#22303f"><b>💡 ${esc(f.metin)}</b></p>`;
+ const ar=isAr(f.metin);
+ return `<div style="border-left:5px solid ${T.c};background:${mix(T.c,.92)};padding:10px 14px;margin:14px 0;border-radius:6px">
+ <div style="font:700 12px Arial,sans-serif;color:${T.c};text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">${T.n}</div>
+ <div ${ar?'dir="rtl" style="font-family:Amiri,Traditional Arabic,serif;font-size:1.4em;line-height:2;text-align:right"':'style="font-style:italic"'}>${esc(f.metin).replace(/\n/g,'<br>')}</div>
+ ${f.meal?`<div style="margin-top:6px">${esc(f.meal)}</div>`:''}
+ <div style="font:12px Arial,sans-serif;color:#555;margin-top:6px">📖 ${esc(srcLabel(f))}</div></div>`;
+}
+function sohbetHtml(title,blocks,items,meta){
+ let h=`<h2 style="text-align:center;color:#0B1F3A;margin:0 0 4px;font-family:Cinzel,serif">${esc(title)}</h2><div style="text-align:center;font:13px Arial,sans-serif;color:#666;margin-bottom:16px">${esc(meta)}</div>`;
+ const used=[];
+ for(const b of blocks){
+  if(b.tip==='metin'&&b.icerik)h+=`<p>${esc(b.icerik).replace(/\n/g,'<br>')}</p>`;
+  else if(b.tip==='yorum'&&b.icerik)h+=`<p style="margin:12px 0;padding-left:10px;border-left:3px solid #4A5D73;color:#22303f"><b>💡 ${esc(b.icerik)}</b></p>`;
+  else if(b.tip==='alinti'&&items[b.ref]){h+=quoteHtml(items[b.ref]);used.push(items[b.ref])}
+ }
+ const srcs=[...new Set(used.filter(f=>f.tur!=='yorum').map(srcLabel))];
+ if(srcs.length)h+=`<div style="margin-top:20px;border-top:1px solid #ccc;padding-top:8px;font:13px Arial,sans-serif;color:#444"><b>Kullanılan kaynaklar</b><ul style="margin:4px 0">${srcs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+ return h;
+}
+const wc=s=>(String(s).trim().match(/\S+/g)||[]).length;
+$('#btnGen').onclick=async()=>{
+ const btn=$('#btnGen'),sel=S.findings.filter(f=>f.sel);
+ if(!sel.length)return toast('Önce sohbete eklemek istediklerinizi işaretleyin.');
+ const title=$('#sTitle').value.trim()||'Sohbet',minutes=+$('#sMin').value||15,words=Math.round(minutes*S.settings.wpm);
+ const aud=$('#sAud').value.trim()||'karma cemaat',style=$('#sStyle').value.trim()||'samimi sohbet',extra=$('#sExtra').value.trim();
+ const sys=`Sen bir imam/vaiz için sohbet hazırlamada yardımcı olan titiz bir asistansın. KESİN KURALLAR:
+1) Dinî içerik olarak YALNIZCA verilen MALZEME'yi kullan. Malzemede olmayan âyet, hadis, söz, kıssa, kaide, tarihî bilgi veya hüküm EKLEME, uydurma.
+2) Malzemedeki alıntıları metne yazma; "alinti" bloğunda yalnızca kimliğini ver ("ref":"F3"). Sistem aslını renkli kutuda gösterecek.
+3) "metin" bloğu: giriş (hamdele-salvele gibi kalıp ifadeler serbest), geçişler, bağlayıcı cümleler, günlük hayatla bağlantı, sonuç ve kısa kapanış duâsı. Yeni dinî bilgi içermez.
+4) "yorum" bloğu: senin kendi kısa yorumun veya pekiştirmen; malzemeye dayanmalı. Kalın gösterilecek.
+5) Seçilen malzemenin TAMAMINI kullan; akışı konuya göre kur (giriş → gelişme → sonuç).
+6) Hedef uzunluk toplam yaklaşık ${words} kelime (alıntılar dahil, ±%10). Konuşma diline uygun, kitleye ve tarza uygun yaz.
+Yanıt SADECE JSON: {"baslik":"...","bloklar":[{"tip":"metin","icerik":"..."},{"tip":"alinti","ref":"F1"},{"tip":"yorum","icerik":"..."}]}`;
+ const material=sel.map(f=>`[${f.id}] TÜR: ${TB[f.tur].n} | KAYNAK: ${srcLabel(f)} | ≈${wc(f.metin)+wc(f.meal)} kelime\n${f.metin}${f.meal?'\nMeâl/karşılık: '+f.meal:''}`).join('\n\n');
+ const user=`BAŞLIK: ${title}\nSÜRE: ${minutes} dakika (≈${words} kelime)\nKİTLE: ${aud}\nTARZ: ${style}\n${extra?'EK TALİMAT: '+extra+'\n':''}\nMALZEME:\n${material}`;
+ btn.disabled=true;$('#outWrap').style.display='block';status('#genStatus','Sohbet kuruluyor…');
+ try{
+  const o=parseJson(await gemini(sys,user,{temperature:.5}));
+  const blocks=o.bloklar||o.blocks||[];if(!blocks.length)throw new Error('Yapay zekâ sohbet üretemedi. Tekrar deneyin.');
+  const items=Object.fromEntries(sel.map(f=>[f.id,f]));
+  const usedIds=new Set(blocks.filter(b=>b.tip==='alinti').map(b=>b.ref));
+  let total=0;blocks.forEach(b=>{if(b.tip==='alinti'){const f=items[b.ref];if(f)total+=wc(f.metin)+wc(f.meal)}else total+=wc(b.icerik)});
+  const meta=`${aud} · ${style} · ≈${Math.max(1,Math.round(total/S.settings.wpm))} dk (${total} kelime) · Renkli kutular kaynaktan birebir alıntıdır, kalın yazılar yapay zekâ yorumudur.`;
+  S.sohbet={title:o.baslik||title,meta};
+  $('#sohbetBody').innerHTML=sohbetHtml(title,blocks,items,meta);
+  $('#sohbetBody').contentEditable='false';$('#btnEdit').textContent='✏️ Düzenle';
+  const unused=sel.filter(f=>!usedIds.has(f.id));
+  status('#genStatus',unused.length?`Hazır. Dikkat: ${unused.length} seçili öğe metne yerleştirilmedi; “Düzenle” ile elle ekleyebilir veya yeniden oluşturabilirsiniz.`:'Hazır.',unused.length?'err':'ok');
+  $('#outWrap').scrollIntoView({behavior:'smooth'});
+ }catch(e){status('#genStatus',e.message,'err')}
+ btn.disabled=false;
+};
+$('#btnEdit').onclick=()=>{const b=$('#sohbetBody'),on=b.contentEditable!=='true';b.contentEditable=on?'true':'false';$('#btnEdit').textContent=on?'✅ Düzenlemeyi bitir':'✏️ Düzenle';if(on)b.focus()};
+$('#btnCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#sohbetBody').innerText);toast('Metin kopyalandı.')}catch(e){toast('Kopyalanamadı; metni elle seçin.')}};
+$('#btnPrint').onclick=()=>{document.body.classList.add('printing');window.print()};
+window.onafterprint=()=>document.body.classList.remove('printing');
+function download(name,html){const blob=new Blob(['\ufeff'+html],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('#btnDoc').onclick=()=>{
+ const t=(S.sohbet&&S.sohbet.title)||'sohbet';
+ download(t.replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'_')+'.doc',`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Cambria,serif;font-size:13pt;line-height:1.5}</style></head><body>${$('#sohbetBody').innerHTML}</body></html>`);
+};
+$('#btnSave').onclick=()=>{
+ const list=LS.get('im_saved',[]);const t=(S.sohbet&&S.sohbet.title)||$('#sTitle').value||'Sohbet';
+ list.unshift({id:Date.now(),title:t,date:new Date().toLocaleString('tr-TR'),html:$('#sohbetBody').innerHTML});
+ if(LS.set('im_saved',list.slice(0,40))){toast('Sohbet kaydedildi.');renderSaved()}
+};
+function renderSaved(){
+ const list=LS.get('im_saved',[]);
+ $('#savedList').innerHTML=list.length?list.map(s=>`<div class="hit" data-id="${s.id}"><b>${esc(s.title)}</b><div class="hint">${esc(s.date)}</div><button class="btn sm sOpen">Aç</button> <button class="btn red sm sDel">Sil</button></div>`).join(''):'<p class="hint">Henüz kayıtlı sohbet yok.</p>';
+}
+$('#savedList').onclick=e=>{
+ const row=e.target.closest('.hit');if(!row)return;const list=LS.get('im_saved',[]),s=list.find(x=>String(x.id)===row.dataset.id);
+ if(e.target.classList.contains('sOpen')&&s){$('#outWrap').style.display='block';status('#genStatus','');$('#sohbetBody').innerHTML=s.html;S.sohbet={title:s.title};$('#outWrap').scrollIntoView({behavior:'smooth'})}
+ if(e.target.classList.contains('sDel')&&confirm('Bu kayıt silinsin mi?')){LS.set('im_saved',list.filter(x=>String(x.id)!==row.dataset.id));renderSaved()}
+};
+
+/* ============ FIKIH ============ */
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+$('#btnAsk').onclick=async()=>{
+ const btn=$('#btnAsk'),q=$('#qText').value.trim();if(!q)return toast('Sorunuzu yazın.');
+ if(!INDEX.chunks.length)return toast('Önce Kaynaklar sekmesinden kitap ekleyin.');
+ btn.disabled=true;
+ try{
+  status('#qStatus','Kaynaklar taranıyor…');
+  let kw=[];try{kw=await getKeywords(q,'Fıkhî soru')}catch(e){}
+  const ctx=search([q,...kw],50);
+  if(!ctx.length){addFiqh({q,bulundu:false,cevap:'Kaynaklarınızda bu soruyla eşleşen bir parça bulunamadı.',deliller:[],srcs:[]});status('#qStatus','');btn.disabled=false;return}
+  status('#qStatus',`${ctx.length} kaynak parçası inceleniyor…`);
+  const mez=$('#qMez').value;
+  const sys=`Sen YALNIZCA sağlanan kaynak parçalarına dayanan bir fıkıh araştırma yardımcısısın. KESİN KURALLAR:
+1) Kendi bilginden hüküm, delil, görüş veya âyet/hadis EKLEME. Cevap parçalarda yoksa "bulundu":false yaz ve "cevap" alanında kaynaklarda bulunmadığını söyle; tahmin etme.
+2) Cevaptaki her bilginin yanına dayandığı parçayı [K#] biçiminde yaz (örn. "…câizdir [K4]").
+3) Kaynaklar arasında farklı görüş varsa hepsini ver ve hangi kaynağın ne dediğini belirt.
+4) ${mez?`Mezhep yönelimi: ${mez}. Kaynaklarda bu mezhebin görüşü varsa öne çıkar; yoksa bunu belirt.`:'Mezhep yönelimi belirtilmedi; kaynaklarda ne varsa onu aktar, mezhebini belirt.'}
+5) Fetva vermiyorsun; kaynaklardaki bilgiyi derliyorsun. Dili sade tut. Önemli yerleri **kalın** yazabilirsin.
+6) "deliller": parçalardaki âyet/hadis/kaide vb. ifadeleri AYNEN al. tür anahtarları: ${TYPES.filter(t=>t.k!=='yorum').map(t=>t.k).join(', ')}. "meal" yalnızca parçada varsa.
+Yanıt SADECE JSON: {"bulundu":true,"cevap":"...","deliller":[{"tur":"ayet","metin":"...","meal":"","kaynak":"K2"}]}`;
+  const o=parseJson(await gemini(sys,`SORU: ${q}\n\nKAYNAK PARÇALARI:\n${passageBlock(ctx)}`,{temperature:.1}));
+  const deliller=mapFindingsSimple(o.deliller||[],ctx);
+  const cited=new Set();(String(o.cevap||'').match(/K(\d+)/g)||[]).forEach(k=>cited.add(+k.slice(1)));
+  const srcs=[...new Set([...cited].filter(n=>ctx[n-1]).map(n=>`${cleanName(ctx[n-1].b.name)}, ${ctx[n-1].b.kind==='pdf'?'s.':'böl.'} ${pageOf(ctx[n-1])}`))];
+  const cevap=String(o.cevap||'').replace(/\[?K(\d+)\]?/g,(m,n)=>ctx[n-1]?`<<${cleanName(ctx[n-1].b.name)}, ${ctx[n-1].b.kind==='pdf'?'s.':'böl.'} ${pageOf(ctx[n-1])}>>`:'');
+  addFiqh({q,mez,bulundu:o.bulundu!==false,cevap,deliller,srcs});
+  status('#qStatus','');$('#qText').value='';
+ }catch(e){status('#qStatus',e.message,'err')}
+ btn.disabled=false;
+};
+function mapFindingsSimple(arr,ctx){
+ const res=[];
+ for(const it of arr){
+  if(!TB[it.tur]||it.tur==='yorum')continue;const metin=String(it.metin||'').trim();if(!metin)continue;
+  const m=String(it.kaynak||'').match(/K(\d+)/i);const b=bestChunk(metin,ctx,m?ctx[+m[1]-1]||null:null);const ch=b.chunk;
+  res.push({tur:it.tur,metin,meal:String(it.meal||'').trim(),book:ch?ch.b.name:'',unit:ch?(ch.b.kind==='pdf'?'s.':'böl.'):'s.',page:ch?pageOf(ch):null,verified:b.score>=.8});
+ }
+ return res;
+}
+function addFiqh(r){S.fiqh.unshift(Object.assign({date:new Date().toLocaleString('tr-TR')},r));S.fiqh=S.fiqh.slice(0,30);LS.set('im_fiqh',S.fiqh);renderFiqh()}
+function renderFiqh(){
+ $('#fiqhOut').innerHTML=S.fiqh.map(r=>`<div class="ans" style="margin-bottom:16px">
+  <div class="hint">${esc(r.date)}${r.mez?' · '+esc(r.mez)+' yönelimi':''}</div>
+  <h3 style="margin:2px 0 8px;color:var(--navy)">❓ ${esc(r.q)}</h3>
+  ${r.bulundu?'':'<div class="vb no" style="display:inline-block;margin-bottom:6px">Kaynaklarda bulunamadı</div>'}
+  <div>${md(r.cevap).replace(/&lt;&lt;(.+?)&gt;&gt;/g,'<span class="cite">($1)</span>')}</div>
+  ${(r.deliller||[]).map(f=>quoteHtml(f)+(f.verified?'':'<div class="vb no" style="display:inline-block;margin:-8px 0 8px">⚠ Birebir doğrulanamadı — kaynağa bakın</div>')).join('')}
+  ${r.srcs&&r.srcs.length?`<div class="disc"><b>Başvurulan kaynaklar:</b> ${r.srcs.map(esc).join(' · ')}</div>`:''}
+  <div class="disc">Bu cevap yalnızca kütüphanenizdeki kitaplardan derlenmiş bir yardımcı çalışmadır; fetva yerine geçmez. Önemli konularda yetkili bir âlime/müftülüğe danışın.</div></div>`).join('');
+}
+
+/* ============ Taslak kaydı ============ */
+let dT;function saveDraft(){clearTimeout(dT);dT=setTimeout(()=>{LS.set('im_draft',{f:{t:$('#sTitle').value,m:$('#sMin').value,a:$('#sAud').value,s:$('#sStyle').value,e:$('#sExtra').value,k:$('#sKw').value,w:$('#sWidth').value,ty:TYPES.filter(t=>$('#tc_'+t.k).checked).map(t=>t.k)},findings:S.findings,next:S.nextId})},400)}
+function loadDraft(){
+ const d=LS.get('im_draft',null);if(!d)return;const f=d.f||{};
+ $('#sTitle').value=f.t||'';$('#sMin').value=f.m||15;$('#sAud').value=f.a||'';$('#sStyle').value=f.s||'';$('#sExtra').value=f.e||'';$('#sKw').value=f.k||'';$('#sWidth').value=f.w||'40';
+ if(f.ty)TYPES.forEach(t=>$('#tc_'+t.k).checked=f.ty.includes(t.k));
+ S.findings=d.findings||[];S.nextId=d.next||1;
+}
+['#sTitle','#sMin','#sAud','#sStyle','#sExtra','#sKw','#sWidth'].forEach(s=>$(s).addEventListener('input',saveDraft));
+$('#typeChips').addEventListener('change',saveDraft);
+
+/* ============ Başlat ============ */
+(async function init(){
+ buildTypeChips();loadSettings();
+ try{await DB.open();S.books=await DB.all()}catch(e){toast('Kütüphane deposu açılamadı (gizli sekme olabilir).')}
+ buildIndex();renderBooks();loadDraft();renderFindings();updateWordEst();
+ S.fiqh=LS.get('im_fiqh',[]);renderFiqh();renderSaved();
+ if(!S.settings.apiKey)toast('Başlamak için Ayarlar sekmesine Gemini API anahtarınızı girin.');
+})();
+</script>
+</body>
+</html>
