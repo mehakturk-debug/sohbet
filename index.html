@@ -91,6 +91,28 @@ details.ctx pre{white-space:pre-wrap;background:#fff;border:1px dashed #c9bb94;p
 #toast.show{opacity:1}
 .disc{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:12px;padding-top:6px}
 details.help{margin:8px 0;font-size:.92rem}details.help summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+input[type=text],input[type=number],input[type=password],select,textarea{font-size:16px}
+#sohbetOut p{margin:.7em 0}
+@media(max-width:600px){
+ body{font-size:17px}
+ main{padding:10px 8px 90px}
+ .panel{padding:12px 11px;border-radius:8px}
+ header{padding:12px 8px 10px}
+ header h1{font-size:1.3rem}
+ header p{font-size:.85rem}
+ #sohbetOut,#fiqhOut .ans{padding:14px 12px;line-height:1.8;border-radius:8px}
+ button.btn{min-height:44px}
+ button.btn.sm{min-height:40px}
+ .toolbar .btn{flex:1 1 auto}
+ .fcard{padding:9px;gap:8px}
+ .fcard .pick input{width:28px;height:28px}
+ .book{grid-template-columns:auto 1fr}
+ .book>label,.book>button{grid-column:2}
+ .bar{border-radius:0;margin-left:-11px;margin-right:-11px;padding:10px 12px}
+ .bar .btn{flex:1 1 auto}
+ .ftext.ar,.ar{font-size:1.3rem}
+ .stat div{flex:1 1 70px;padding:6px 8px}
+}
 @media print{
  body.printing header,body.printing nav,body.printing .left,body.printing #findPanel,body.printing #savedPanel,body.printing .toolbar,body.printing #toast,body.printing #sohbetTools{display:none!important}
  body.printing{background:#fff}body.printing main{padding:0}body.printing #sohbetOut{border:0;padding:0}
@@ -170,7 +192,7 @@ details.help{margin:8px 0;font-size:.92rem}details.help summary{cursor:pointer;f
     <div class="row">
      <div><label class="f" for="sMin">Süre (dakika)</label><input type="number" id="sMin" min="3" max="120" value="15"></div>
      <div><label class="f" for="sWidth">Tarama genişliği</label>
-      <select id="sWidth"><option value="25">Dar (25 parça)</option><option value="40" selected>Orta (40 parça)</option><option value="70">Geniş (70 parça)</option></select></div>
+      <select id="sWidth"><option value="40">Dar (40 parça)</option><option value="80" selected>Orta (80 parça)</option><option value="150">Geniş (150 parça)</option><option value="250">En kapsamlı (250 parça)</option></select></div>
     </div>
     <p class="hint" id="wordEst"></p>
     <label class="f" for="sAud">Kimlere yapılacak</label>
@@ -186,6 +208,8 @@ details.help{margin:8px 0;font-size:.92rem}details.help summary{cursor:pointer;f
     <label class="f">Hangi türler aransın?</label>
     <div class="chips" id="typeChips"></div>
     <div class="toolbar"><button class="btn ghost sm" id="typeAll">Tümünü seç</button><button class="btn ghost sm" id="typeNone">Temizle</button></div>
+    <label style="display:flex;gap:10px;align-items:center;margin:10px 0 2px;font-weight:600;color:var(--navy)"><input type="checkbox" id="sAuto" checked style="width:22px;height:22px;accent-color:var(--navy)"> Bulunanların hepsini baştan işaretle</label>
+    <p class="hint">Geniş tarama daha çok sayfa okur, daha uzun sürer. İşaretlenenleri sonra tek tek kaldırabilirsiniz.</p>
     <button class="btn gold" id="btnScan" style="width:100%;margin-top:8px">🔍 Kaynakları Tara</button>
     <div class="status" id="scanStatus"></div>
    </div>
@@ -210,6 +234,7 @@ details.help{margin:8px 0;font-size:.92rem}details.help summary{cursor:pointer;f
     <h2>Hazırlanan Sohbet</h2>
     <div class="status" id="genStatus"></div>
     <div class="toolbar" id="sohbetTools">
+     <button class="btn sm ghost" id="fMinus" title="Yazıyı küçült">A−</button><button class="btn sm ghost" id="fPlus" title="Yazıyı büyüt">A+</button>
      <button class="btn sm" id="btnEdit">✏️ Düzenle</button>
      <button class="btn sm" id="btnCopy">📋 Kopyala</button>
      <button class="btn sm" id="btnDoc">⬇️ Word (.doc)</button>
@@ -595,8 +620,8 @@ const SCAN_SYS=types=>`Sen titiz bir İslâmî kaynak tarama asistanısın. KES�
 2) "metin" alanı kaynak parçasındaki ifadeyi AYNEN (birebir, değiştirmeden, özetlemeden) içermeli. Uzunsa ilgili kısmı kes (en çok ~600 karakter). Arapça metin Arapça kalsın.
 3) "meal" alanına, YALNIZCA parçada o metnin Türkçe karşılığı/meâli varsa onu aynen yaz; yoksa boş bırak. Kendin çeviri yapma.
 4) "kaynak" alanına parçanın kimliğini yaz (örn. "K12").
-5) Aynı şeyi tekrarlama. Konuyla doğrudan ilgili olanları seç.
-6) "yorum" türünde "metin", bulguların sohbette nasıl kullanılabileceğine dair 1-3 cümlelik KENDİ yorumundur (birebir olmak zorunda değil); "kaynak" olarak dayandığı parçayı yaz.
+5) Bu parçalarda konuyla ilgili ne varsa HEPSİNİ çıkar; hiçbirini atlama, sayı sınırı yok; bir parçadan birden fazla bulgu çıkabilir. Aynı şeyi tekrarlama, konuyla ilgisi olmayanı ekleme.
+6) "yorum" türünde bu parça grubu için en çok 3 yorum üret; ayrıca "metin", bulguların sohbette nasıl kullanılabileceğine dair 1-3 cümlelik KENDİ yorumundur (birebir olmak zorunda değil); "kaynak" olarak dayandığı parçayı yaz.
 Aranacak türler ve anlamları:
 ${types.map(t=>`- "${t.k}": ${t.n} — ${t.d}`).join('\n')}
 Yalnızca bu türleri üret. Yanıt SADECE JSON dizisi: [{"tur":"ayet","metin":"...","meal":"","kaynak":"K3"}]`;
@@ -622,18 +647,27 @@ $('#btnScan').onclick=async()=>{
  try{
   let kw=$('#sKw').value.split(/[,،\n]/).map(s=>s.trim()).filter(Boolean);
   if(!kw.length){status('#scanStatus','Arama kelimeleri üretiliyor…');try{kw=await getKeywords(title,$('#sExtra').value)}catch(e){kw=title.split(/\s+/)}$('#sKw').value=kw.join(', ')}
-  const ctx=search([title,...kw],+$('#sWidth').value);
+  const ctx=search([title,...kw],+$('#sWidth').value||80);
   if(!ctx.length)throw new Error('Kaynaklarda bu konuyla eşleşen parça bulunamadı. Arama kelimelerini değiştirip tekrar deneyin.');
-  status('#scanStatus',`${ctx.length} kaynak parçası bulundu; yapay zekâ inceliyor… (bir dakika sürebilir)`);
-  const user=`SOHBET KONUSU: ${title}\n${$('#sExtra').value?'NOT: '+$('#sExtra').value+'\n':''}\nKAYNAK PARÇALARI:\n${passageBlock(ctx)}`;
-  const out=parseJson(await gemini(SCAN_SYS(types),user,{temperature:.2}));
-  const arr=Array.isArray(out)?out:(out.bulgular||out.items||[]);
-  const keep=S.findings.filter(f=>f.sel);
-  const fresh=mapFindings(arr,ctx,new Set(types.map(t=>t.k)));
-  S.findings=keep.concat(fresh);
-  renderFindings();saveDraft();
-  status('#scanStatus',`${fresh.length} yeni bulgu eklendi.`,fresh.length?'ok':'err');
-  $('#findPanel').scrollIntoView({behavior:'smooth'});
+  const allowed=new Set(types.map(t=>t.k)),auto=$('#sAuto').checked;
+  S.findings=S.findings.filter(f=>f.sel);
+  const BATCH=30,nb=Math.ceil(ctx.length/BATCH);let added=0,fails=0,lastErr='';
+  for(let i=0;i<nb;i++){
+   const part=ctx.slice(i*BATCH,(i+1)*BATCH);
+   status('#scanStatus',`Kaynaklar inceleniyor: ${i+1}/${nb} (toplam ${ctx.length} parça) — şu ana kadar ${added} bulgu…`);
+   try{
+    const user=`SOHBET KONUSU: ${title}\n${$('#sExtra').value?'NOT: '+$('#sExtra').value+'\n':''}\nKAYNAK PARÇALARI:\n${passageBlock(part)}`;
+    const out=parseJson(await gemini(SCAN_SYS(types),user,{temperature:.2}));
+    const arr=Array.isArray(out)?out:(out.bulgular||out.items||[]);
+    const fresh=mapFindings(arr,part,allowed);
+    if(auto)fresh.forEach(f=>f.sel=true);
+    S.findings=S.findings.concat(fresh);added+=fresh.length;
+    renderFindings();saveDraft();
+   }catch(e){fails++;lastErr=e.message}
+  }
+  if(fails===nb)throw new Error(lastErr||'Tarama yapılamadı.');
+  status('#scanStatus',`${added} bulgu eklendi.`+(fails?` (${fails} grup taranamadı: ${lastErr})`:'')+(added?'':' Arama kelimelerini değiştirmeyi deneyin.'),added&&!fails?'ok':'err');
+  if(added)$('#findPanel').scrollIntoView({behavior:'smooth'});
  }catch(e){status('#scanStatus',e.message,'err')}
  btn.disabled=false;
 };
@@ -680,7 +714,8 @@ function sohbetHtml(title,blocks,items,meta){
  let h=`<h2 style="text-align:center;color:#0B1F3A;margin:0 0 4px;font-family:Cinzel,serif">${esc(title)}</h2><div style="text-align:center;font:13px Arial,sans-serif;color:#666;margin-bottom:16px">${esc(meta)}</div>`;
  const used=[];
  for(const b of blocks){
-  if(b.tip==='metin'&&b.icerik)h+=`<p>${esc(b.icerik).replace(/\n/g,'<br>')}</p>`;
+  if(b.tip==='baslik'&&b.icerik)h+=`<h3 style="color:#0B1F3A;margin:26px 0 8px;font-family:Cinzel,serif;border-bottom:1px solid #d9ccaa;padding-bottom:4px">${esc(b.icerik)}</h3>`;
+  else if(b.tip==='metin'&&b.icerik)h+=`<p>${esc(b.icerik).replace(/\n/g,'<br>')}</p>`;
   else if(b.tip==='yorum'&&b.icerik)h+=`<p style="margin:12px 0;padding-left:10px;border-left:3px solid #4A5D73;color:#22303f"><b>💡 ${esc(b.icerik)}</b></p>`;
   else if(b.tip==='alinti'&&items[b.ref]){h+=quoteHtml(items[b.ref]);used.push(items[b.ref])}
  }
@@ -692,35 +727,87 @@ const wc=s=>(String(s).trim().match(/\S+/g)||[]).length;
 $('#btnGen').onclick=async()=>{
  const btn=$('#btnGen'),sel=S.findings.filter(f=>f.sel);
  if(!sel.length)return toast('Önce sohbete eklemek istediklerinizi işaretleyin.');
- const title=$('#sTitle').value.trim()||'Sohbet',minutes=+$('#sMin').value||15,words=Math.round(minutes*S.settings.wpm);
+ const title=$('#sTitle').value.trim()||'Sohbet',minutes=+$('#sMin').value||15,total=Math.round(minutes*S.settings.wpm);
  const aud=$('#sAud').value.trim()||'karma cemaat',style=$('#sStyle').value.trim()||'samimi sohbet',extra=$('#sExtra').value.trim();
- const sys=`Sen bir imam/vaiz için sohbet hazırlamada yardımcı olan titiz bir asistansın. KESİN KURALLAR:
+ const items=Object.fromEntries(sel.map(f=>[f.id,f]));
+ const wi=f=>wc(f.metin)+wc(f.meal);
+ const line=f=>`[${f.id}] TÜR: ${TB[f.tur].n} | KAYNAK: ${srcLabel(f)} | ≈${wi(f)} kelime\n${f.metin}${f.meal?'\nMeâl/karşılık: '+f.meal:''}`;
+ const quoteWords=sel.reduce((a,f)=>a+wi(f),0);
+ const RULES=`KESİN KURALLAR:
 1) Dinî içerik olarak YALNIZCA verilen MALZEME'yi kullan. Malzemede olmayan âyet, hadis, söz, kıssa, kaide, tarihî bilgi veya hüküm EKLEME, uydurma.
 2) Malzemedeki alıntıları metne yazma; "alinti" bloğunda yalnızca kimliğini ver ("ref":"F3"). Sistem aslını renkli kutuda gösterecek.
-3) "metin" bloğu: giriş (hamdele-salvele gibi kalıp ifadeler serbest), geçişler, bağlayıcı cümleler, günlük hayatla bağlantı, sonuç ve kısa kapanış duâsı. Yeni dinî bilgi içermez.
-4) "yorum" bloğu: senin kendi kısa yorumun veya pekiştirmen; malzemeye dayanmalı. Kalın gösterilecek.
-5) Seçilen malzemenin TAMAMINI kullan; akışı konuya göre kur (giriş → gelişme → sonuç).
-6) Hedef uzunluk toplam yaklaşık ${words} kelime (alıntılar dahil, ±%10). Konuşma diline uygun, kitleye ve tarza uygun yaz.
-Yanıt SADECE JSON: {"baslik":"...","bloklar":[{"tip":"metin","icerik":"..."},{"tip":"alinti","ref":"F1"},{"tip":"yorum","icerik":"..."}]}`;
- const material=sel.map(f=>`[${f.id}] TÜR: ${TB[f.tur].n} | KAYNAK: ${srcLabel(f)} | ≈${wc(f.metin)+wc(f.meal)} kelime\n${f.metin}${f.meal?'\nMeâl/karşılık: '+f.meal:''}`).join('\n\n');
- const user=`BAŞLIK: ${title}\nSÜRE: ${minutes} dakika (≈${words} kelime)\nKİTLE: ${aud}\nTARZ: ${style}\n${extra?'EK TALİMAT: '+extra+'\n':''}\nMALZEME:\n${material}`;
- btn.disabled=true;$('#outWrap').style.display='block';status('#genStatus','Sohbet kuruluyor…');
+3) "metin" bloğu: bağlayıcı, açıklayıcı, hayata dokunan konuşma cümleleri. Yeni dinî bilgi içermez.
+4) "yorum" bloğu: kendi kısa yorumun veya pekiştirmen; malzemeye dayanmalı. Kalın gösterilecek.
+5) Her alıntıdan ÖNCE onu tanıtan 1-2 cümle, SONRA en az 3-4 cümlelik açıklama ve günlük hayatla bağlantı yaz. Sohbet geniş, doyurucu ve akıcı olmalı; kısa kesme.
+6) Konuşma diliyle, kitleye ve tarza uygun yaz.`;
+ btn.disabled=true;$('#outWrap').style.display='block';$('#sohbetBody').innerHTML='';
+ const blocks=[],fails=[];let lastErr='';
+ const count=bl=>bl.reduce((a,b)=>a+(b.tip==='alinti'?(items[b.ref]?wi(items[b.ref]):0):(b.tip==='baslik'?0:wc(b.icerik))),0);
  try{
-  const o=parseJson(await gemini(sys,user,{temperature:.5}));
-  const blocks=o.bloklar||o.blocks||[];if(!blocks.length)throw new Error('Yapay zekâ sohbet üretemedi. Tekrar deneyin.');
-  const items=Object.fromEntries(sel.map(f=>[f.id,f]));
-  const usedIds=new Set(blocks.filter(b=>b.tip==='alinti').map(b=>b.ref));
-  let total=0;blocks.forEach(b=>{if(b.tip==='alinti'){const f=items[b.ref];if(f)total+=wc(f.metin)+wc(f.meal)}else total+=wc(b.icerik)});
-  const meta=`${aud} · ${style} · ≈${Math.max(1,Math.round(total/S.settings.wpm))} dk (${total} kelime) · Renkli kutular kaynaktan birebir alıntıdır, kalın yazılar yapay zekâ yorumudur.`;
-  S.sohbet={title:o.baslik||title,meta};
-  $('#sohbetBody').innerHTML=sohbetHtml(title,blocks,items,meta);
+  /* 1) Plan */
+  status('#genStatus','Sohbetin planı hazırlanıyor…');
+  let plan=null;
+  try{
+   const sysP=`Sen sohbet planlayan bir asistansın. Verilen MALZEME'nin HER öğesini tam bir kez bir bölüme yerleştir. Bölümleri konu akışına göre sırala (anlamlı bir gelişme kur); her bölümde yaklaşık 3-6 öğe olsun. Bölümlere kısa, çekici başlıklar ver. "kelime" alanı bölümün göreli ağırlığıdır. JSON: {"bolumler":[{"baslik":"...","refs":["F1","F2"],"kelime":300}]}`;
+   plan=parseJson(await gemini(sysP,`BAŞLIK: ${title}\nKİTLE: ${aud}\nTARZ: ${style}\n\nMALZEME:\n${sel.map(line).join('\n\n')}`,{temperature:.3}));
+  }catch(e){plan=null;lastErr=e.message}
+  const ids=new Set(sel.map(f=>f.id));let secs=[];
+  if(plan&&Array.isArray(plan.bolumler)){
+   const seen=new Set();
+   for(const b of plan.bolumler){const refs=(b.refs||[]).filter(r=>ids.has(r)&&!seen.has(r));refs.forEach(r=>seen.add(r));if(refs.length)secs.push({baslik:String(b.baslik||'').trim(),refs,w:+b.kelime||refs.length})}
+   const rest=sel.filter(f=>!seen.has(f.id)).map(f=>f.id);
+   if(rest.length){if(secs.length)secs[secs.length-1].refs.push(...rest);else secs.push({baslik:'',refs:rest,w:rest.length})}
+  }
+  if(!secs.length){for(let i=0;i<sel.length;i+=4)secs.push({baslik:'Bölüm '+(i/4+1),refs:sel.slice(i,i+4).map(f=>f.id),w:4})}
+  const introW=Math.max(120,Math.round(total*.08)),outroW=introW;
+  const bodyTotal=Math.max(total-introW-outroW,quoteWords+secs.length*150);
+  const sumW=secs.reduce((a,s)=>a+s.w,0)||1;
+  secs.forEach(s=>s.target=Math.max(150,Math.round(bodyTotal*s.w/sumW)));
+  const outline=['Giriş',...secs.map(s=>s.baslik||'…'),'Sonuç'].map((t,i)=>`${i+1}. ${t}`).join('\n');
+  const head=`SOHBET BAŞLIĞI: ${title}\nKİTLE: ${aud}\nTARZ: ${style}\n${extra?'EK TALİMAT: '+extra+'\n':''}SOHBETİN PLANI:\n${outline}\n`;
+  let prevTail='';
+  const render=meta=>{$('#sohbetBody').innerHTML=sohbetHtml(title,blocks,items,meta)};
+  /* 2) Bölüm yazımı */
+  async function writeSec(kind,sec,target,label){
+   const own=sec?sec.refs.map(r=>items[r]):[];
+   const qW=own.reduce((a,f)=>a+wi(f),0);
+   const kindTxt=kind==='giris'?'Bu bölüm SOHBETİN GİRİŞİ: hamdele-salvele gibi kalıp ifadelerle başla, konuyu merak uyandırarak aç, kitleye hitap et. Alıntı kullanma.':kind==='sonuc'?'Bu bölüm SOHBETİN SONUCU: özetle, uygulanabilir öğütlerle bağla, kısa bir kapanış duâsıyla bitir. Alıntı kullanma.':`Bu bölümde "${label}" konusunu işle. Aşağıdaki malzemenin HER öğesini "alinti" bloğuyla kullan.`;
+   const sys=`Sen bir imam/vaiz için sohbet hazırlamada yardımcı olan titiz bir asistansın. ${RULES}\n7) Bu çağrıda sohbetin yalnızca ilgili bölümünü yaz. HEDEF: ${target} kelime civarı (alıntılar dahil; en az ${Math.round(target*.9)}). Alıntıların kendisi ≈${qW} kelime; kalanı konuşma metniyle doldur.\nYanıt SADECE JSON: {"bloklar":[{"tip":"metin","icerik":"..."},{"tip":"alinti","ref":"F1"},{"tip":"yorum","icerik":"..."}]}`;
+   const user=`${head}\nŞU AN YAZILACAK: ${label}\n${kindTxt}\n${own.length?'\nBU BÖLÜMÜN MALZEMESİ:\n'+own.map(line).join('\n\n'):''}${prevTail?'\n\nÖNCEKİ BÖLÜMÜN SON KISMI (akış için; tekrar etme):\n'+prevTail:''}`;
+   const clean=bl=>(bl||[]).filter(b=>b&&((b.tip==='alinti'&&sec&&sec.refs.includes(b.ref))||((b.tip==='metin'||b.tip==='yorum')&&b.icerik)));
+   let bl=clean(parseJson(await gemini(sys,user,{temperature:.6})).bloklar);
+   if(count(bl)<target*.7){
+    try{const bl2=clean(parseJson(await gemini(sys,user+`\n\nUYARI: Önceki denemen ${count(bl)} kelime tuttu, hedefin çok altında. Daha uzun ve ayrıntılı yaz; en az ${Math.round(target*.9)} kelime.`,{temperature:.6})).bloklar);if(count(bl2)>count(bl))bl=bl2}catch(e){}
+   }
+   if(sec){const used=new Set(bl.filter(b=>b.tip==='alinti').map(b=>b.ref));sec.refs.forEach(r=>{if(!used.has(r))bl.push({tip:'alinti',ref:r})})}
+   return bl;
+  }
+  const steps=[{kind:'giris',label:'Giriş',target:introW},...secs.map((s,i)=>({kind:'bolum',sec:s,label:s.baslik||('Bölüm '+(i+1)),target:s.target})),{kind:'sonuc',label:'Sonuç',target:outroW}];
+  for(let i=0;i<steps.length;i++){
+   const st=steps[i];
+   status('#genStatus',`Yazılıyor: ${st.label} (${i+1}/${steps.length}) — şimdilik ${count(blocks)} kelime / hedef ${total}…`);
+   let bl;
+   try{bl=await writeSec(st.kind,st.sec,st.target,st.label)}
+   catch(e){fails.push(st.label);lastErr=e.message;bl=[{tip:'metin',icerik:'['+st.label+' bölümü yazılamadı: '+e.message+' — tekrar oluşturun veya elle yazın.]'}].concat((st.sec?st.sec.refs:[]).map(r=>({tip:'alinti',ref:r})))}
+   if(st.kind==='bolum'&&st.sec.baslik)blocks.push({tip:'baslik',icerik:st.label});
+   blocks.push(...bl);
+   const lastTxt=[...bl].reverse().find(b=>b.tip!=='alinti'&&b.icerik);prevTail=lastTxt?lastTxt.icerik.slice(-350):'';
+   render('Hazırlanıyor… ('+(i+1)+'/'+steps.length+')');
+   if(i===0)$('#outWrap').scrollIntoView({behavior:'smooth'});
+  }
+  if(fails.length===steps.length)throw new Error(lastErr||'Sohbet üretilemedi.');
+  const words=count(blocks);
+  const meta=`${aud} · ${style} · ≈${Math.max(1,Math.round(words/S.settings.wpm))} dk (${words} kelime) · Renkli kutular kaynaktan birebir alıntıdır, kalın yazılar yapay zekâ yorumudur.`;
+  S.sohbet={title,meta};render(meta);
   $('#sohbetBody').contentEditable='false';$('#btnEdit').textContent='✏️ Düzenle';
-  const unused=sel.filter(f=>!usedIds.has(f.id));
-  status('#genStatus',unused.length?`Hazır. Dikkat: ${unused.length} seçili öğe metne yerleştirilmedi; “Düzenle” ile elle ekleyebilir veya yeniden oluşturabilirsiniz.`:'Hazır.',unused.length?'err':'ok');
-  $('#outWrap').scrollIntoView({behavior:'smooth'});
+  status('#genStatus',fails.length?`Hazır, ama ${fails.length} bölüm yazılamadı (${fails.join(', ')}). Yeniden oluşturabilirsiniz.`:`Hazır: ${words} kelime, ≈${Math.round(words/S.settings.wpm)} dakika.`,fails.length?'err':'ok');
  }catch(e){status('#genStatus',e.message,'err')}
  btn.disabled=false;
 };
+let fsz=LS.get('im_fs',1.12);
+function applyFs(){$('#sohbetOut').style.fontSize=fsz+'rem'}
+$('#fMinus').onclick=()=>{fsz=Math.max(.9,+(fsz-.1).toFixed(2));LS.set('im_fs',fsz);applyFs()};
+$('#fPlus').onclick=()=>{fsz=Math.min(1.9,+(fsz+.1).toFixed(2));LS.set('im_fs',fsz);applyFs()};
 $('#btnEdit').onclick=()=>{const b=$('#sohbetBody'),on=b.contentEditable!=='true';b.contentEditable=on?'true':'false';$('#btnEdit').textContent=on?'✅ Düzenlemeyi bitir':'✏️ Düzenle';if(on)b.focus()};
 $('#btnCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#sohbetBody').innerText);toast('Metin kopyalandı.')}catch(e){toast('Kopyalanamadı; metni elle seçin.')}};
 $('#btnPrint').onclick=()=>{document.body.classList.add('printing');window.print()};
@@ -801,7 +888,7 @@ function renderFiqh(){
 let dT;function saveDraft(){clearTimeout(dT);dT=setTimeout(()=>{LS.set('im_draft',{f:{t:$('#sTitle').value,m:$('#sMin').value,a:$('#sAud').value,s:$('#sStyle').value,e:$('#sExtra').value,k:$('#sKw').value,w:$('#sWidth').value,ty:TYPES.filter(t=>$('#tc_'+t.k).checked).map(t=>t.k)},findings:S.findings,next:S.nextId})},400)}
 function loadDraft(){
  const d=LS.get('im_draft',null);if(!d)return;const f=d.f||{};
- $('#sTitle').value=f.t||'';$('#sMin').value=f.m||15;$('#sAud').value=f.a||'';$('#sStyle').value=f.s||'';$('#sExtra').value=f.e||'';$('#sKw').value=f.k||'';$('#sWidth').value=f.w||'40';
+ $('#sTitle').value=f.t||'';$('#sMin').value=f.m||15;$('#sAud').value=f.a||'';$('#sStyle').value=f.s||'';$('#sExtra').value=f.e||'';$('#sKw').value=f.k||'';$('#sWidth').value=f.w||'80';if(!$('#sWidth').value)$('#sWidth').value='80';
  if(f.ty)TYPES.forEach(t=>$('#tc_'+t.k).checked=f.ty.includes(t.k));
  S.findings=d.findings||[];S.nextId=d.next||1;
 }
@@ -812,7 +899,7 @@ $('#typeChips').addEventListener('change',saveDraft);
 (async function init(){
  buildTypeChips();loadSettings();
  try{await DB.open();S.books=await DB.all()}catch(e){toast('Kütüphane deposu açılamadı (gizli sekme olabilir).')}
- buildIndex();renderBooks();loadDraft();renderFindings();updateWordEst();
+ buildIndex();renderBooks();loadDraft();renderFindings();updateWordEst();applyFs();
  S.fiqh=LS.get('im_fiqh',[]);renderFiqh();renderSaved();
  if(!S.settings.apiKey)toast('Başlamak için Ayarlar sekmesine Gemini API anahtarınızı girin.');
 })();
