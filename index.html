@@ -173,7 +173,8 @@ input[type=text],input[type=number],input[type=password],select,textarea{font-si
     <h2>Kütüphane</h2>
     <div class="stat" id="stats"></div>
     <div id="bookList"></div>
-    <div class="toolbar" id="bookTools" style="display:none"><button class="btn red sm" id="btnClear">Kütüphaneyi temizle</button></div>
+    <div class="toolbar" id="bookTools" style="display:none"><button class="btn sm gold" id="btnExport">📤 Hazır kütüphane dosyası oluştur</button><button class="btn red sm" id="btnClear">Kütüphaneyi temizle</button></div>
+    <p class="hint" id="packHint" style="display:none">Kitaplar bir kez yüklendikten sonra “Hazır kütüphane dosyası oluştur”a bas, inen <b>kutuphane.json.gz</b> dosyasını GitHub'daki sayfanın yanına (index.html ile aynı yere) yükle. Sonra sayfa her cihazda açılınca kitapları kendiliğinden yükler; Drive girişi gerekmez.</p>
    </div>
   </div>
  </div>
@@ -390,10 +391,10 @@ const DB={
  db:null,
  open(){return new Promise((res,rej)=>{const r=indexedDB.open('ilim-meclisi',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
  tx(m){return this.db.transaction('books',m).objectStore('books')},
- all(){return new Promise((res,rej)=>{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
- put(b){return new Promise((res,rej)=>{const r=this.tx('readwrite').put(b);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})},
- del(id){return new Promise((res,rej)=>{const r=this.tx('readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})},
- clear(){return new Promise((res,rej)=>{const r=this.tx('readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+ all(){if(!this.db)return Promise.resolve([]);return new Promise((res,rej)=>{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ put(b){if(!this.db)return Promise.resolve();return new Promise((res,rej)=>{const r=this.tx('readwrite').put(b);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})},
+ del(id){if(!this.db)return Promise.resolve();return new Promise((res,rej)=>{const r=this.tx('readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})},
+ clear(){if(!this.db)return Promise.resolve();return new Promise((res,rej)=>{const r=this.tx('readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
 };
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Tarayıcı depolaması dolu olabilir.');return false}}};
 
@@ -561,7 +562,7 @@ $('#btnDrive').onclick=async()=>{
 function renderBooks(){
  const act=S.books.filter(b=>b.active),pg=act.reduce((a,b)=>a+b.pages.length,0);
  $('#stats').innerHTML=`<div><b>${S.books.length}</b>kitap</div><div><b>${act.length}</b>etkin</div><div><b>${pg}</b>sayfa</div><div><b>${INDEX.chunks.length}</b>parça</div>`;
- $('#bookTools').style.display=S.books.length?'flex':'none';
+ $('#bookTools').style.display=S.books.length?'flex':'none';$('#packHint').style.display=S.books.length?'block':'none';
  $('#bookList').innerHTML=S.books.length?S.books.map(b=>`<div class="book" data-id="${b.id}">
   <input type="checkbox" class="bAct" ${b.active?'checked':''} title="Aramada kullan" style="width:22px;height:22px">
   <div><div class="nm"><span class="badge">${b.kind.toUpperCase()}</span>${esc(cleanName(b.name))}</div>
@@ -581,6 +582,45 @@ $('#bookList').onclick=async e=>{
  await DB.del(id);S.books=S.books.filter(b=>b.id!==id);buildIndex();renderBooks();
 };
 $('#btnClear').onclick=async()=>{if(!confirm('Tüm kitaplar silinsin mi? (Kaydedilmiş sohbetler silinmez)'))return;await DB.clear();S.books=[];buildIndex();renderBooks()};
+
+/* ---- Hazır kütüphane dosyası (dışa aktar / otomatik yükle) ---- */
+$('#btnExport').onclick=async()=>{
+ if(!S.books.length)return toast('Önce kitap ekleyin.');
+ try{
+  status('#srcStatus','Kütüphane dosyası hazırlanıyor…');
+  const data={v:1,built:Date.now(),books:S.books.map(b=>({id:b.id,name:b.name,kind:b.kind,pages:b.pages,offset:b.offset||0,active:b.active!==false,chars:b.chars,warn:b.warn||'',size:b.size||0}))};
+  const json=JSON.stringify(data);let blob,name;
+  if(window.CompressionStream){blob=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).blob();name='kutuphane.json.gz'}
+  else{blob=new Blob([json],{type:'application/json'});name='kutuphane.json'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  status('#srcStatus',`${name} hazır (${(blob.size/1048576).toFixed(1)} MB). Bunu GitHub'a index.html ile aynı yere yükleyin.`,'ok');
+ }catch(e){status('#srcStatus','Dosya oluşturulamadı: '+e.message,'err')}
+};
+async function loadPack(){
+ if(location.protocol==='file:')return;
+ for(const name of ['kutuphane.json.gz','kutuphane.json']){
+  let r;try{r=await fetch(name,{cache:'no-cache'})}catch(e){return}
+  if(!r.ok)continue;
+  const tag=name+'|'+(r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length')||'');
+  if(LS.get('im_packtag','')===tag&&S.books.some(b=>b.pack))return;
+  try{
+   status('#srcStatus','Hazır kütüphane indiriliyor…');
+   const buf=await r.arrayBuffer();let txt;
+   if(name.endsWith('.gz')){
+    if(!window.DecompressionStream)throw new Error('Tarayıcınız sıkıştırılmış dosyayı açamıyor; tarayıcıyı güncelleyin');
+    txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+   }else txt=new TextDecoder().decode(buf);
+   const pack=JSON.parse(txt);if(!pack||!Array.isArray(pack.books))throw new Error('dosya biçimi geçersiz');
+   const old=new Map(S.books.filter(b=>b.pack).map(b=>[b.name,b]));
+   for(const b of S.books.filter(b=>b.pack))await DB.del(b.id);
+   S.books=S.books.filter(b=>!b.pack);
+   for(const b of pack.books){const o=old.get(b.name);b.pack=true;if(o){b.active=o.active;b.offset=o.offset||0}await DB.put(b);S.books.push(b)}
+   LS.set('im_packtag',tag);buildIndex();renderBooks();
+   status('#srcStatus',`Hazır kütüphaneden ${pack.books.length} kitap yüklendi.`,'ok');
+  }catch(e){status('#srcStatus','Hazır kütüphane yüklenemedi: '+e.message,'err')}
+  return;
+ }
+}
 $('#btnQsrc').onclick=doQsrc;$('#qsrc').onkeydown=e=>{if(e.key==='Enter')doQsrc()};
 function doQsrc(){
  const q=$('#qsrc').value.trim();if(!q)return;if(!INDEX.chunks.length){$('#qsrcOut').innerHTML='<p class="hint">Önce kitap ekleyin.</p>';return}
@@ -902,6 +942,7 @@ $('#typeChips').addEventListener('change',saveDraft);
  buildIndex();renderBooks();loadDraft();renderFindings();updateWordEst();applyFs();
  S.fiqh=LS.get('im_fiqh',[]);renderFiqh();renderSaved();
  if(!S.settings.apiKey)toast('Başlamak için Ayarlar sekmesine Gemini API anahtarınızı girin.');
+ loadPack();
 })();
 </script>
 </body>
