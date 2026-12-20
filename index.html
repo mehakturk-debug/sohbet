@@ -307,7 +307,7 @@ const TYPES=[
 ];
 const TB=Object.fromEntries(TYPES.map(t=>[t.k,t]));
 const S={books:[],settings:{},findings:[],nextId:1,sohbet:null,fiqh:[],hidden:new Set()};
-const DEF={apiKey:'',model:'gemini-flash-latest',model2:'gemini-2.5-flash',clientId:'',folder:'',wpm:125};
+const DEF={apiKey:'',model:'gemini-flash-latest',model2:'gemini-2.5-flash',clientId:'147754817514-oqjgqiqd0paqkmhjapsdb68iif0vkljl.apps.googleusercontent.com',folder:'https://drive.google.com/drive/folders/1U8aIvhn2_z7gdw8uyTqNabMM4MDYxyOI?usp=drive_link',wpm:125};
 
 /* ============ Yardımcılar ============ */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -446,7 +446,7 @@ const srcLabel=f=>f.book?`${cleanName(f.book)}, ${f.unit||'s.'} ${f.page}`:'Kayn
 const pageOf=c=>c.p+(c.b.offset||0);
 
 /* ============ Ayarlar ============ */
-function loadSettings(){S.settings=Object.assign({},DEF,LS.get('im_settings',{}));$('#aKey').value=S.settings.apiKey;$('#aModel').value=S.settings.model;$('#aModel2').value=S.settings.model2||'';$('#aWpm').value=S.settings.wpm;$('#aClient').value=S.settings.clientId;$('#driveFolder').value=S.settings.folder||''}
+function loadSettings(){S.settings=Object.assign({},DEF,LS.get('im_settings',{}));['clientId','folder','model','model2'].forEach(k=>{if(!S.settings[k])S.settings[k]=DEF[k]});$('#aKey').value=S.settings.apiKey;$('#aModel').value=S.settings.model;$('#aModel2').value=S.settings.model2||'';$('#aWpm').value=S.settings.wpm;$('#aClient').value=S.settings.clientId;$('#driveFolder').value=S.settings.folder||''}
 $('#btnSettings').onclick=()=>{
  S.settings=Object.assign(S.settings,{apiKey:$('#aKey').value.trim(),model:$('#aModel').value.trim()||DEF.model,model2:$('#aModel2').value.trim(),wpm:Math.max(80,+$('#aWpm').value||DEF.wpm),clientId:$('#aClient').value.trim()});
  LS.set('im_settings',S.settings);toast('Ayarlar kaydedildi.');updateWordEst();
